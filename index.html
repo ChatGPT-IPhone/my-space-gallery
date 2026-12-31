@@ -1165,7 +1165,7 @@
       <input type="file" id="bgFile" accept="image/*" hidden />
 
       <p style="font-size:13px;font-weight:600;margin:18px 0 8px">背景遮罩深浅 <span id="bgVeilVal" style="color:var(--muted);font-weight:400">82%</span></p>
-      <input type="range" id="bgVeil" min="0" max="95" step="1" value="82" style="width:100%;accent-color:var(--accent)" />
+      <input type="range" id="bgVeilRange" min="0" max="95" step="1" value="82" style="width:100%;accent-color:var(--accent)" />
       <p style="color:var(--muted);font-size:12.5px;margin:6px 0 0">数值越大背景越淡、文字越清楚；越小背景越明显。</p>
 
       <p class="gate-msg" id="bgMsg" style="text-align:left"></p>
@@ -2320,7 +2320,7 @@
       var bgImg = document.getElementById('bgImg');
       var bgVeilLayer = document.getElementById('bgVeil');
       var bgMask = document.getElementById('bgMask');
-      var bgVeil = document.getElementById('bgVeil');
+      var bgVeil = document.getElementById('bgVeilRange');
       var bgVeilVal = document.getElementById('bgVeilVal');
       var bgMsg = document.getElementById('bgMsg');
       var bgAlbumGrid = document.getElementById('bgAlbumGrid');
