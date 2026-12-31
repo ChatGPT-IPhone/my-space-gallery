@@ -1,13 +1,5 @@
 [
   {
-    "id": "p-ai-del",
-    "filename": "ai-delete-test.jpg",
-    "title": "待删测试",
-    "desc": "AI 删除链路测试",
-    "createdAt": 1798742000000,
-    "deletedAt": 1798741816263
-  },
-  {
     "id": "p-verify-1",
     "filename": "sample-verify.jpg",
     "title": "示例照片",
