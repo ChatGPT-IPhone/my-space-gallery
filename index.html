@@ -1382,11 +1382,11 @@
         return GH.api + '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + p.split('/').map(encodeURIComponent).join('/');
       }
 
-      // 读仓库里的 JSON：raw 最快最准，其次 GitHub API，最后 CDN
+      // 读清单：先用 GitHub API（永远是最新的），再 raw，最后 CDN（CDN 有缓存，会晚几分钟）
       function ghReadJson(p) {
         var bust = '?t=' + Date.now();
-        var urls = [ghRaw(p) + bust, GH.api + '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + p + '?ref=' + GH.branch + '&t=' + Date.now(), ghCdn(p) + bust];
-        var acceptRaw = [false, true, false];
+        var urls = [GH.api + '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + p + '?ref=' + GH.branch + '&t=' + Date.now(), ghRaw(p) + bust, ghCdn(p) + bust];
+        var acceptRaw = [true, false, false];
         function step(i) {
           if (i >= urls.length) throw new Error('读取失败');
           var opt = { cache: 'no-store' };
