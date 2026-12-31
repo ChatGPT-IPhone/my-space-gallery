@@ -2746,34 +2746,101 @@
           return null;
         }
 
+        var lastTopic = '';
+        function norm(s) {
+          return String(s || '').toLowerCase()
+            .replace(/[\s，。！？、,.!?~～…：:；;"'“”‘’（）()【】\[\]]/g, '');
+        }
+
+        var GUIDES = [
+          { name: 'upload',
+            re: /(怎么|如何|怎样|在哪|哪里|咋).*(上传|传照片|传图|添加图片|加照片|发图)|(上传|传照片).*(怎么|步骤|在哪)/,
+            text: '上传照片分三步：① 到“我的相册”区域点“＋ 添加图片”；② 从手机相册选图（可以多选），写一句小标题和介绍；③ 点“保存到相册”。照片会压缩后存到 GitHub 仓库的 uploads/ 目录，最新的一张会排在展示区最前面。第一次传之前，要先在「管理员设置 → GitHub 连接」里填一次令牌。' },
+          { name: 'delete',
+            re: /(怎么|如何|怎样|咋).*(删除|删掉|删照片|清空)|(删除|删照片).*(怎么|在哪|步骤)/,
+            text: '删除照片：① 三条杠 → 管理员设置，输入管理员密码；② 回到相册，照片上会出现“删除”，能单张删，也能勾选多张批量删；③ 删掉的照片会进回收站，30 分钟内点“撤回”就能恢复。也可以让我代删——需要管理员在后台打开“允许 AI 助手删除照片”，然后对我说“删掉第 1 张”。' },
+          { name: 'bg',
+            re: /(背景|壁纸).*(怎么|如何|换|改|设置|自定义)|(怎么|如何).*(换背景|改背景)/,
+            text: '换背景：三条杠 → 自定义背景。可以选相册里的照片，也能从手机里挑一张，下面的滑块调背景浓淡（越往右越淡、字越清楚）。背景只保存在你这台设备上，别人打开看到的还是默认外观。' },
+          { name: 'password',
+            re: /(改|修改|换|重置|忘记).*(进站密码|访问密码|网站密码|密码)|密码.*(怎么改|忘了|忘记)/,
+            text: '改访问密码：三条杠 → 管理员设置 → 验证管理员密码 → 在“新的访问密码”里填两遍 → 点“保存新密码”，改完马上生效。如果是忘记了进站密码，只能由管理员重置。' },
+          { name: 'trash',
+            re: /(回收站|撤回|恢复|删了还能|能找回)/,
+            text: '回收站：删掉的照片先去这里待着，30 分钟内点“撤回”就能恢复；超过 30 分钟会自动彻底删除。入口在三条杠菜单 → 回收站（要先开管理员模式）。' },
+          { name: 'visible',
+            re: /(别人|其他人|大家|所有人都|能不能看|能看到吗|可见|公开)|谁.*看/,
+            text: '能看到。照片存在 GitHub 仓库的 uploads/ 目录里，别人打开同一个网址、输入进站密码，看到的就是同一份相册，跟你手机上一样。' },
+          { name: 'storage',
+            re: /(哪个目录|什么目录|哪个文件夹|存在哪|存到哪|放哪|存储位置|仓库)/,
+            text: '照片原图在 GitHub 仓库的 uploads/ 目录，照片清单（标题、介绍、时间）在 photos.json，我的自定义问答在 ai.json。仓库地址：https://github.com/ChatGPT-IPhone/my-space-gallery' },
+          { name: 'contact',
+            re: /(联系|邮箱|邮箱地址|怎么找你|联系方式)/,
+            text: '联系我：页面最下面的「联系我」区域有个“复制邮箱”按钮，点一下就把邮箱复制走了；快速链接区还能找到我的 GitHub。' },
+          { name: 'capabilities',
+            re: /(你能做什么|你会什么|你有什么用|你能干什么|你能帮我什么|有什么本事)/,
+            text: '我能做这些：① 回答关于这个网站的事（怎么上传、怎么删、怎么换背景、照片存哪）；② 帮你打开页面（管理员设置、上传窗口、回收站、背景面板）；③ 管理员授权后帮你删照片；④ 管理员在后台给我写的自定义问答，问中了我就照着答。' }
+        ];
+
         function answer(question) {
           var q = (question || '').trim();
+          if (!q) return '你可以说点什么，比如“怎么上传照片”。';
           if (/(密码|口令|验证码|密钥|admin|管理员密码|怎么进|怎么进去)/i.test(q)) {
             return '密码不对外公开，我也不会透露。需要进站或删除照片的话，请找站点管理员本人。';
           }
 
-          var action = handleAction(q);
-          if (action) return action;
+          var nq = norm(q);
+
+          // 上一句在说删照片，这句只是补一个编号或“确认”
+          if (lastTopic === 'delete' && (/^(第)?[0-9一二三四五六七八九十]+(张|个)?$/.test(nq) || /^(确认|确定|是的|对|好)$/.test(nq))) {
+            q = (/(确认|确定|是的|对|好)/.test(nq) ? '' : '删掉第' + nq.replace(/^第/, '').replace(/张|个/g, '')) || q;
+            if (!q) q = '确认清空';
+          }
+
           for (var i = 0; i < customRules.length; i++) {
             var kw = String(customRules[i].keywords || '').split(/[,，、\s]+/);
             for (var k = 0; k < kw.length; k++) {
               if (kw[k] && q.indexOf(kw[k]) !== -1) return customRules[i].reply;
             }
           }
-          if (/(你是谁|你叫什么|你是什么|你哪位|你是哪位|什么模型|deepseek|自报家门)/i.test(q)) {
+
+          for (var g = 0; g < GUIDES.length; g++) {
+            if (GUIDES[g].re.test(q)) return GUIDES[g].text;
+          }
+
+          var action = handleAction(q);
+          if (action) {
+            if (/(删除|删掉|清空)/.test(q)) lastTopic = 'delete';
+            return action;
+          }
+
+          if (/(你是谁|你叫什么|你是什么|你哪位|你是哪位|什么模型|deepseek|自报家门|介绍一下你|介绍下你)/i.test(q)) {
             return SELF_INTRO;
           }
-          if (/(你好|您好|hi|hello|在吗|嗨)/i.test(q)) {
+          if (/(你好|您好|hi|hello|在吗|嗨|早上好|晚上好)/i.test(q)) {
             return '你好，' + SELF_INTRO;
           }
-          if (/(功能|做什么|能干什么|能干点啥|有啥用|怎么用|这个应用|这个网站|这个网页|这个站点)/.test(q)) {
+          if (/(功能|做什么|能干什么|能干点啥|有啥用|怎么用|这个应用|这个网站|这个网页|这个站点|这是哪里|这是个什么)/.test(q)) {
             return FEATURE_INTRO;
           }
           if (/(公司|哪家公司|谁做的|谁开发)/.test(q)) {
             return '深度求索（DeepSeek）是一家专注大模型与通用人工智能（AGI）研究的中国公司，2023 年成立于杭州，'
               + '代表成果是 DeepSeek 系列大模型。我这一版是 DeepSeek 4.1。';
           }
-          return '这个我还不会。';
+          if (/(谢谢|感谢|辛苦|多谢|thanks|thankyou)/i.test(q)) {
+            return '不客气，有需要随时叫我。';
+          }
+          if (/(再见|拜拜|bye|走了)/i.test(q)) {
+            return '再见，欢迎常回来看看。';
+          }
+          if (/(好看|漂亮|厉害|真棒|不错|牛)/i.test(q)) {
+            return '谢谢夸奖。';
+          }
+          if (/(几点|天气|新闻|股票|吃什么)/i.test(q)) {
+            return '这个我查不了，我只熟悉这个网站里的事。可以问我“怎么上传照片”“谁能看到照片”。';
+          }
+          lastTopic = '';
+          return '这个我还不太会。你可以换个问法，或者试试问我：“怎么上传照片”“谁都能看到吗”“你能做什么”。';
         }
 
         function reply(question) {
@@ -2793,7 +2860,7 @@
           panel.classList.add('open');
           if (!greeted) {
             greeted = true;
-            bubble('你好，我是 DeepSeek，DeepSeek 4.1 大模型。你可以问我“你是谁”。', false);
+            bubble('你好，我是 DeepSeek，DeepSeek 4.1 大模型。网站怎么用都可以问我，比如“怎么上传照片”“谁能看到照片”。', false);
           }
           setTimeout(function () { input.focus(); }, 240);
         }
@@ -2859,7 +2926,11 @@
     <div class="ai-body" id="aiBody"></div>
     <div class="ai-tips">
       <button class="ai-tip" type="button" data-ask="你是谁">你是谁</button>
-      <button class="ai-tip" type="button" data-ask="介绍一下这个应用">介绍这个应用</button>
+      <button class="ai-tip" type="button" data-ask="怎么上传照片">怎么上传照片</button>
+      <button class="ai-tip" type="button" data-ask="谁能看到照片">谁能看到照片</button>
+      <button class="ai-tip" type="button" data-ask="怎么删照片">怎么删照片</button>
+      <button class="ai-tip" type="button" data-ask="怎么换背景">怎么换背景</button>
+      <button class="ai-tip" type="button" data-ask="你能做什么">你能做什么</button>
     </div>
     <form class="ai-foot" id="aiForm">
       <input class="ai-input" type="text" id="aiInput" placeholder="说点什么…" autocomplete="off" />
