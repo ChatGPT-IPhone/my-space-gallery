@@ -1028,7 +1028,7 @@
       </div>
 
       <div id="adminStep2" style="display:none">
-        <p style="color:var(--muted);font-size:13.5px;margin:0 0 4px">当前访问密码：<b id="adminCurrentPwd" style="color:var(--text)"></b></p>
+        <p style="color:var(--muted);font-size:13.5px;margin:0 0 4px">访问密码状态：<b id="adminCurrentPwd" style="color:var(--text)"></b></p>
         <label class="form-label" for="newPwd">新的访问密码</label>
         <input class="form-input" id="newPwd" type="text" placeholder="建议 6-12 位数字或字母" maxlength="20" autocomplete="off" />
         <label class="form-label" for="newPwd2">再输入一次确认</label>
@@ -1159,9 +1159,12 @@
       var toastTimer;
 
       // 密码入口：验证一次后 1 小时内免输入，过期或关闭浏览器需重新验证
-      // 仓库是公开的，所以密码只存 SHA-256 摘要，源码里看不到明文
-      var SITE_HASH_DEFAULT = '84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882';
-      var ADMIN_HASH = 'dddb79fe3bc0762d0501e9ce77e9061420aa20ac26a06600ab33d0d28b071d01';
+      // 仓库是公开的：密码不存明文，存的是“加盐 + 21 万轮 PBKDF2-SHA256”的摘要（Base64 编码），
+      // 这种摘要是单向的，拿到它也反推不出密码，硬套也极难破解
+      var KDF_SALT = 'li-ming-yuan-2027';
+      var KDF_ROUNDS = 210000;
+      var SITE_HASH_DEFAULT = 'jYojWgNR/btyZ4oiVV4qELI6PhsDFGdEw1NwqC68DfI=';
+      var ADMIN_HASH = '8+FYXi+LoPnmKEecoNUkynQF+0OGJAiDXEQYLNPsZTs=';
       var PASSWORD_KEY = 'site-access-hash-v1';
       var UNLOCK_KEY = 'site-gate-unlocked-at';
       var UNLOCK_DURATION = 60 * 60 * 1000; // 1 小时
@@ -1170,13 +1173,22 @@
       var gateInput = document.getElementById('gateInput');
       var gateMsg = document.getElementById('gateMsg');
 
-      function sha256(text) {
+      // 加盐 + 多轮 PBKDF2，输出 Base64 摘要
+      function hashPassword(text) {
         try {
-          return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
-            var arr = new Uint8Array(buf), out = '';
-            for (var i = 0; i < arr.length; i++) out += ('00' + arr[i].toString(16)).slice(-2);
-            return out;
-          });
+          var enc = new TextEncoder();
+          return crypto.subtle.importKey('raw', enc.encode(text), { name: 'PBKDF2' }, false, ['deriveBits'])
+            .then(function (key) {
+              return crypto.subtle.deriveBits(
+                { name: 'PBKDF2', salt: enc.encode(KDF_SALT), iterations: KDF_ROUNDS, hash: 'SHA-256' },
+                key, 256
+              );
+            })
+            .then(function (bits) {
+              var arr = new Uint8Array(bits), out = '';
+              for (var i = 0; i < arr.length; i++) out += String.fromCharCode(arr[i]);
+              return btoa(out);
+            });
         } catch (e) { return Promise.resolve(''); }
       }
 
@@ -1224,7 +1236,7 @@
       gateForm.addEventListener('submit', function (e) {
         e.preventDefault();
         var value = gateInput.value.trim();
-        sha256(value).then(function (h) {
+        hashPassword(value).then(function (h) {
         if (h && h === getSiteHash()) {
           unlockGate();
           showToast('验证成功，欢迎光临');
@@ -2162,7 +2174,7 @@
       }
 
       function verifyAdmin() {
-        sha256(adminPwd.value.trim()).then(function (h) { if (h && h === ADMIN_HASH) {
+        hashPassword(adminPwd.value.trim()).then(function (h) { if (h && h === ADMIN_HASH) {
           setAdminToken('ok');
           adminMsg.textContent = '';
           adminStep1.style.display = 'none';
@@ -2186,7 +2198,7 @@
         var p2 = newPwd2.value.trim();
         if (p1.length < 4) { adminMsg2.textContent = '新密码至少 4 位'; return; }
         if (p1 !== p2) { adminMsg2.textContent = '两次输入的密码不一致'; return; }
-        sha256(p1).then(function (h) {
+        hashPassword(p1).then(function (h) {
         try {
           localStorage.setItem(PASSWORD_KEY, h);
           localStorage.removeItem(UNLOCK_KEY);
