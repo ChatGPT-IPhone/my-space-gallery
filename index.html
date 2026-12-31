@@ -1164,15 +1164,14 @@
       <label class="btn btn-secondary" for="bgFile" style="display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:6px 16px;font-size:13.5px">选择本机图片</label>
       <input type="file" id="bgFile" accept="image/*" hidden />
 
-      <p style="font-size:13px;font-weight:600;margin:18px 0 8px">背景遮罩深浅 <span id="bgVeilVal" style="color:var(--muted);font-weight:400">82%</span></p>
-      <input type="range" id="bgVeilRange" min="0" max="95" step="1" value="82" style="width:100%;accent-color:var(--accent)" />
-      <p style="color:var(--muted);font-size:12.5px;margin:6px 0 0">数值越大背景越淡、文字越清楚；越小背景越明显。</p>
-
       <p class="gate-msg" id="bgMsg" style="text-align:left"></p>
       <div class="modal-actions">
         <button class="btn btn-secondary" type="button" id="bgReset" style="color:#e5484d">恢复默认背景</button>
         <button class="btn btn-primary" type="button" id="bgDone">完成</button>
       </div>
+      <p style="font-size:13px;font-weight:600;margin:16px 0 8px">背景遮罩深浅 <span id="bgVeilVal" style="color:var(--muted);font-weight:400">82%</span></p>
+      <input type="range" id="bgVeilRange" min="0" max="95" step="1" value="82" style="width:100%;accent-color:var(--accent)" />
+      <p style="color:var(--muted);font-size:12.5px;margin:6px 0 0">数值越大背景越淡、文字越清楚；越小背景越明显。</p>
     </div>
   </div>
 
