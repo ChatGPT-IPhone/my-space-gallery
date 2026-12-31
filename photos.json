@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "p-verify-1",
+    "filename": "sample-verify.jpg",
+    "title": "示例照片",
+    "desc": "用来测试别人能不能看到，可以随时删掉",
+    "createdAt": 1798741000000,
+    "deletedAt": null
+  }
+]
