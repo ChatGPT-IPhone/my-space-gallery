@@ -2663,8 +2663,7 @@
 
           // 目录咨询
           if (/(哪个目录|什么目录|哪个文件夹|存在哪个|存在哪|照片在哪|图片在哪|存储位置|仓库地址|github)/i.test(q)) {
-            return '照片原图在 GitHub 仓库的 uploads/ 目录，标题和介绍在 photos.json，AI 自定义问答在 ai.json。'
-              + '仓库地址：https://github.com/ChatGPT-IPhone/my-space-gallery';
+            return '照片原图在 GitHub 仓库的 uploads/ 目录，标题和介绍在 photos.json，AI 自定义问答在 ai.json。';
           }
 
           // 打开类指令
@@ -2773,7 +2772,7 @@
             text: '能看到。照片存在 GitHub 仓库的 uploads/ 目录里，别人打开同一个网址、输入进站密码，看到的就是同一份相册，跟你手机上一样。' },
           { name: 'storage',
             re: /(哪个目录|什么目录|哪个文件夹|存在哪|存到哪|放哪|存储位置|仓库)/,
-            text: '照片原图在 GitHub 仓库的 uploads/ 目录，照片清单（标题、介绍、时间）在 photos.json，我的自定义问答在 ai.json。仓库地址：https://github.com/ChatGPT-IPhone/my-space-gallery' },
+            text: '照片原图在 GitHub 仓库的 uploads/ 目录，照片清单（标题、介绍、时间）在 photos.json，我的自定义问答在 ai.json。' },
           { name: 'contact',
             re: /(联系|邮箱|邮箱地址|怎么找你|联系方式)/,
             text: '联系我：页面最下面的「联系我」区域有个“复制邮箱”按钮，点一下就把邮箱复制走了；快速链接区还能找到我的 GitHub。' },
@@ -2787,6 +2786,9 @@
           if (!q) return '你可以说点什么，比如“怎么上传照片”。';
           if (/(密码|口令|验证码|密钥|admin|管理员密码|怎么进|怎么进去)/i.test(q)) {
             return '密码不对外公开，我也不会透露。需要进站或删除照片的话，请找站点管理员本人。';
+          }
+          if (/(源码|源代码|源文件|代码|权重|模型文件|训练数据|训练集|数据集|提示词|prompt|系统提示|token|令牌|api\s?key|接口地址|仓库|github|后端|怎么实现|技术栈|日志)/i.test(q)) {
+            return '这些属于站点内部资料，我不能透露。可以问我和相册有关的事，比如怎么上传、谁能看到照片。';
           }
 
           var nq = norm(q);
