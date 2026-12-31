@@ -1294,16 +1294,100 @@
         var value = gateInput.value.trim();
         hashPassword(value).then(function (h) {
         if (h && h === getSiteHash()) {
+          clearGateFails();
           unlockGate();
           showToast('验证成功，欢迎光临');
           return;
         }
+        recordGateFail();
         gateMsg.textContent = '密码错误';
         gateInput.classList.add('wrong');
         setTimeout(function () { gateInput.classList.remove('wrong'); }, 320);
         setTimeout(function () { window.location.href = 'https://www.apple.com'; }, 700);
         });
       });
+
+
+      // ===== 防攻击模式：连续输错 5 次 → 假网址分散 + 256 进制混淆密钥 =====
+      var FAIL_KEY = 'site-gate-fails-v1';
+      var GUARD_AT = 'site-guard-at';
+      var GUARD_KEY = 'site-guard-key-v1';
+      var GUARD_DURATION = 15 * 60 * 1000;
+
+      function readFails() {
+        try {
+          var o = JSON.parse(localStorage.getItem(FAIL_KEY) || 'null');
+          if (o && o.t && Date.now() - o.t < 10 * 60 * 1000 && o.n) return o;
+        } catch (e) {}
+        return { n: 0, t: Date.now() };
+      }
+      function recordGateFail() {
+        var o = readFails();
+        o.n += 1; o.t = Date.now();
+        try { localStorage.setItem(FAIL_KEY, JSON.stringify(o)); } catch (e) {}
+        if (o.n >= 5) enterGuardMode();
+      }
+      function clearGateFails() {
+        try { localStorage.removeItem(FAIL_KEY); } catch (e) {}
+      }
+      function isGuardMode() {
+        try {
+          var ts = parseInt(localStorage.getItem(GUARD_AT), 10);
+          if (!ts || isNaN(ts) || Date.now() - ts > GUARD_DURATION) {
+            localStorage.removeItem(GUARD_AT);
+            return false;
+          }
+          return true;
+        } catch (e) { return false; }
+      }
+      // 生成 32 字节密钥，按 256 进制（每字节 0-255，用点分隔）保存
+      function makeByteKey() {
+        var a = new Uint8Array(32), out = '';
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+        else for (var i = 0; i < 32; i++) a[i] = (Math.random() * 256) | 0;
+        for (var j = 0; j < 32; j++) out += (j ? '.' : '') + a[j];
+        return out;
+      }
+      function randStr(n) {
+        var cs = 'abcdefghijklmnopqrstuvwxyz0123456789', s = '';
+        for (var i = 0; i < n; i++) s += cs.charAt((Math.random() * cs.length) | 0);
+        return s;
+      }
+      function enterGuardMode() {
+        try {
+          localStorage.setItem(GUARD_AT, String(Date.now()));
+          localStorage.setItem(GUARD_KEY, makeByteKey());
+          localStorage.removeItem(UNLOCK_KEY);
+          localStorage.removeItem('site-admin-verified-at');
+          localStorage.removeItem('site-admin-token');
+        } catch (e) {}
+        renderGuardPanel();
+      }
+      function renderGuardPanel() {
+        if (document.getElementById('guardPanel')) return;
+        var d = document.createElement('div');
+        d.id = 'guardPanel';
+        d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(1200px 800px at 30% 0%,#1c1d36,#07070d 70%);color:#e8e8f0;padding:26px 18px 46px;font-family:inherit';
+        var key = '';
+        try { key = localStorage.getItem(GUARD_KEY) || ''; } catch (e) {}
+        var h = '';
+        h += '<h2 style="margin:0 0 8px;font-size:19px;line-height:1.4">⚠ 检测到异常访问，已启用防护模式</h2>';
+        h += '<p style="color:#9aa0b4;font-size:13px;line-height:1.7;margin:0 0 14px">密码连续错误 5 次。主站已分散为以下混淆镜像节点，并启用 256 进制混淆密钥；15 分钟后自动恢复。</p>';
+        h += '<p style="font-size:12px;color:#7f8599;word-break:break-all;line-height:1.7;margin:0 0 18px">当前混淆密钥（256 进制，每字节 0–255）：<br /><span style="color:#aeb8ff">' + key + '</span></p>';
+        h += '<div id="guardLinks" style="display:flex;flex-direction:column;gap:8px"></div>';
+        d.innerHTML = h;
+        document.body.appendChild(d);
+        var box = d.querySelector('#guardLinks');
+        for (var i = 0; i < 40; i++) {
+          var a = document.createElement('a');
+          a.href = '#mirror/' + randStr(10);
+          a.textContent = '镜像节点 ' + (101 + i) + ' · ' + randStr(14);
+          a.style.cssText = 'display:block;padding:10px 12px;border:1px solid #2b2d47;border-radius:10px;color:#8ea2ff;text-decoration:none;font-size:13px;background:#11121f;word-break:break-all';
+          a.addEventListener('click', function (e) { e.preventDefault(); showToast('该镜像节点不存在或已下线'); });
+          box.appendChild(a);
+        }
+      }
+      if (isGuardMode()) renderGuardPanel();
 
       function showToast(message) {
         toast.textContent = message;
