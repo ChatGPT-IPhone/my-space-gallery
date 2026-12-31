@@ -1075,6 +1075,13 @@
           <p style="color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.6">
             这里写的问答保存在 GitHub 仓库里，所有访客的 AI 都生效。关键词多个用逗号隔开，命中任意一个就回下面这句话。涉及密码的提问始终由系统拦截，不会被覆盖。
           </p>
+          <label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:rgba(255,255,255,.55)">
+            <input type="checkbox" id="aiDeleteToggle" style="margin-top:3px;width:16px;height:16px;accent-color:var(--accent)" />
+            <span style="font-size:13px;line-height:1.6">
+              <b>允许 AI 助手删除照片</b><br />
+              <span style="color:var(--muted);font-size:12.5px">关闭时 AI 只能帮你打开页面、回答问题；开启后，在 AI 里说“删掉第 1 张”才会执行。仅在这台设备、管理员已验证且已连接 GitHub 时有效。</span>
+            </span>
+          </label>
           <div id="aiRules" style="display:flex;flex-direction:column;gap:10px"></div>
           <div style="display:flex;gap:8px;margin-top:12px">
             <button class="btn btn-secondary" type="button" id="aiRuleAdd" style="min-height:40px;padding:6px 14px;font-size:13px">＋ 新增一条</button>
@@ -2232,6 +2239,7 @@
           adminMsg2.textContent = '';
           setAdminMode();
           loadAiRules();
+          syncAiDeleteToggle();
           showGhStatus();
           setTimeout(function () { newPwd.focus(); }, 180);
           return;
@@ -2549,6 +2557,20 @@
         });
       }
 
+      // AI 删除授权（只存在本机，且只能在管理员面板里改）
+      var AI_DELETE_KEY = 'site-ai-delete-enabled';
+      var aiDeleteToggle = document.getElementById('aiDeleteToggle');
+      function syncAiDeleteToggle() {
+        if (aiDeleteToggle) aiDeleteToggle.checked = localStorage.getItem(AI_DELETE_KEY) === '1';
+      }
+      if (aiDeleteToggle) {
+        syncAiDeleteToggle();
+        aiDeleteToggle.addEventListener('change', function () {
+          try { localStorage.setItem(AI_DELETE_KEY, aiDeleteToggle.checked ? '1' : '0'); } catch (e) {}
+          showToast(aiDeleteToggle.checked ? '已允许 AI 删除照片' : '已关闭 AI 删除权限');
+        });
+      }
+
       document.getElementById('aiRuleAdd').addEventListener('click', function () {
         if (!isAdmin()) { aiRuleMsg.textContent = '请先验证管理员密码'; return; }
         aiRuleDraft.push({ keywords: '', reply: '' });
@@ -2613,11 +2635,125 @@
           + '⑤ 回收站：删掉的照片先放进去，30 分钟内可撤回，超时自动清理；'
           + '⑥ 另外还有液态玻璃外观、三条杠菜单、深浅色切换、快速链接和邮箱复制。';
 
+        // ===== AI 能帮着操作的事：打开面板、回答目录、按授权删照片 =====
+        var AI_DELETE_KEY = 'site-ai-delete-enabled';
+        var pendingClearAll = false;
+        var pendingClearTimer = null;
+
+        function aiDeleteEnabled() {
+          try { return localStorage.getItem(AI_DELETE_KEY) === '1'; } catch (e) { return false; }
+        }
+        function clickId(id) {
+          var el = document.getElementById(id);
+          if (el) { el.click(); return true; }
+          return false;
+        }
+        function sortedPhotos() {
+          return dbAll().then(function (list) {
+            return list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+          });
+        }
+        function photoName(it, i) {
+          var no = String(i + 1).padStart(2, '0');
+          return '第 ' + no + ' 张「' + (it.title || '未命名') + '」';
+        }
+
+        function handleAction(q) {
+          if (!q) return null;
+
+          // 目录咨询
+          if (/(哪个目录|什么目录|哪个文件夹|存在哪个|存在哪|照片在哪|图片在哪|存储位置|仓库地址|github)/i.test(q)) {
+            return '照片原图在 GitHub 仓库的 uploads/ 目录，标题和介绍在 photos.json，AI 自定义问答在 ai.json。'
+              + '仓库地址：https://github.com/ChatGPT-IPhone/my-space-gallery';
+          }
+
+          // 打开类指令
+          if (/(打开|进入|调出|开启|去一下|帮我开)/.test(q) || /(我要上传|想上传|要传照片|发图)/.test(q)) {
+            if (/(管理员|后台|设置)/.test(q)) {
+              clickId('adminBtn');
+              return '已经帮你打开管理员设置了，输入管理员密码后就能改密码、连 GitHub、管理回收站和 AI 权限。';
+            }
+            if (/(回收站)/.test(q)) {
+              clickId('albumTrashBtn');
+              return '已经帮你打开回收站。';
+            }
+            if (/(背景|壁纸)/.test(q)) {
+              clickId('bgMenuBtn');
+              return '已经打开自定义背景面板，可以从相册选图或用本机图片。';
+            }
+            if (/(上传|传照片|添加图片|发图|导入|传图)/.test(q)) {
+              clickId('albumAddBtn');
+              return '已经打开上传窗口：选好照片、写介绍，点“保存到相册”即可。照片会存到仓库的 uploads/ 目录，所有人刷新后都能看到。';
+            }
+          }
+
+          // 删除类指令
+          if (/(删除|删掉|删了|清空|移除|不要这张)/.test(q) && /(照片|图片|作品|相册|张|图)/.test(q)) {
+            if (!aiDeleteEnabled()) {
+              return '我现在还没有删除权限。需要管理员在「管理员设置 → AI 助手自定义对话」上方打开“允许 AI 助手删除照片”，我才能动手；平时我只能帮你打开页面。';
+            }
+            if (!isAdmin()) {
+              clickId('adminBtn');
+              return '删除照片需要先验证管理员密码，我已经把管理员面板打开了，验证通过后再告诉我删哪一张。';
+            }
+            if (!ghToken()) {
+              clickId('adminBtn');
+              return '这台设备还没连接 GitHub，删除无法保存。请在管理员设置的“GitHub 连接”里填好令牌后再让我删。';
+            }
+
+            if (pendingClearAll && /确认|确定|yes/i.test(q)) {
+              pendingClearAll = false;
+              clearTimeout(pendingClearTimer);
+              return dbClear().then(function () {
+                refreshAlbum();
+                return '已把全部照片移入回收站，30 分钟内可以在回收站撤回。';
+              }).catch(function (e) { return '删除失败：' + (e.message || '网络问题，再试一次'); });
+            }
+
+            if (/(全部|所有|清空|整个相册)/.test(q)) {
+              pendingClearAll = true;
+              clearTimeout(pendingClearTimer);
+              pendingClearTimer = setTimeout(function () { pendingClearAll = false; }, 60000);
+              return '确定要清空全部照片吗？它们会先进回收站，30 分钟内可撤回。请回复“确认清空”执行。';
+            }
+
+            return sortedPhotos().then(function (list) {
+              if (!list.length) return '相册现在是空的，没有可删的照片。';
+
+              var target = null, index = -1;
+              var numM = q.match(/第?\s*(\d{1,3})\s*[张个]/) || q.match(/(\d{1,3})/);
+              if (numM) {
+                index = parseInt(numM[1], 10) - 1;
+                if (index >= 0 && index < list.length) target = list[index];
+              }
+              if (!target) {
+                for (var i = 0; i < list.length; i++) {
+                  var t = list[i].title || '';
+                  if (t && q.indexOf(t) !== -1) { target = list[i]; index = i; break; }
+                }
+              }
+              if (!target) {
+                var names = list.slice(0, 6).map(function (it, i) { return photoName(it, i); }).join('；');
+                return '没确定要删哪一张。可以说“删掉第 1 张”，或直接说照片标题。当前有：' + names + (list.length > 6 ? ' 等' : '');
+              }
+              return moveToTrash(target.id).then(function () {
+                refreshAlbum();
+                return '已把' + photoName(target, index) + '移入回收站，30 分钟内可以在“回收站”撤回。';
+              }).catch(function (e) { return '删除失败：' + (e.message || '网络问题，再试一次'); });
+            });
+          }
+
+          return null;
+        }
+
         function answer(question) {
           var q = (question || '').trim();
           if (/(密码|口令|验证码|密钥|admin|管理员密码|怎么进|怎么进去)/i.test(q)) {
             return '密码不对外公开，我也不会透露。需要进站或删除照片的话，请找站点管理员本人。';
           }
+
+          var action = handleAction(q);
+          if (action) return action;
           for (var i = 0; i < customRules.length; i++) {
             var kw = String(customRules[i].keywords || '').split(/[,，、\s]+/);
             for (var k = 0; k < kw.length; k++) {
@@ -2643,9 +2779,14 @@
         function reply(question) {
           var typing = bubble('…', false);
           setTimeout(function () {
-            typing.textContent = answer(question);
-            box.scrollTop = box.scrollHeight;
-          }, 420);
+            Promise.resolve().then(function () { return answer(question); }).then(function (text) {
+              typing.textContent = text || '这个我还不会。';
+              box.scrollTop = box.scrollHeight;
+            }).catch(function () {
+              typing.textContent = '操作没成功，稍后再试一次。';
+              box.scrollTop = box.scrollHeight;
+            });
+          }, 380);
         }
 
         function openPanel() {
