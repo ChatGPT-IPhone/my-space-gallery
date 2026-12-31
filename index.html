@@ -718,7 +718,7 @@
       }
     }
 
-    /* ===== AI 助手 ===== */
+    /* ===== 李铭苑 ===== */
     .ai-fab {
       position: fixed; right: 20px; bottom: 24px; z-index: 70;
       width: 56px; height: 56px; border-radius: 50%;
@@ -823,7 +823,7 @@
         <a href="#album">我的相册</a>
         <a href="#links">快速链接</a>
         <a href="#contact">联系我</a>
-        <a href="#" id="aiMenuBtn">AI 助手</a>
+        <a href="#" id="aiMenuBtn">李铭苑</a>
         <a href="#" id="bgMenuBtn">自定义背景</a>
         <a href="#" id="adminBtn" class="nav-admin">管理员设置</a>
         <a href="#" id="albumTrashBtn" class="nav-admin admin-only">回收站 <span id="trashBadge" style="margin-left:2px">0</span></a>
@@ -1071,14 +1071,14 @@
         </div>
 
         <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
-          <p style="font-size:13px;font-weight:600;margin:0 0 4px">AI 助手自定义对话</p>
+          <p style="font-size:13px;font-weight:600;margin:0 0 4px">李铭苑自定义对话</p>
           <p style="color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.6">
             这里写的问答保存在 GitHub 仓库里，所有访客的 AI 都生效。关键词多个用逗号隔开，命中任意一个就回下面这句话。涉及密码的提问始终由系统拦截，不会被覆盖。
           </p>
           <label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:rgba(255,255,255,.55)">
             <input type="checkbox" id="aiDeleteToggle" style="margin-top:3px;width:16px;height:16px;accent-color:var(--accent)" />
             <span style="font-size:13px;line-height:1.6">
-              <b>允许 AI 助手删除照片</b><br />
+              <b>允许 李铭苑删除照片</b><br />
               <span style="color:var(--muted);font-size:12.5px">关闭时 AI 只能帮你打开页面、回答问题；开启后，在 AI 里说“删掉第 1 张”才会执行。仅在这台设备、管理员已验证且已连接 GitHub 时有效。</span>
             </span>
           </label>
@@ -2599,7 +2599,7 @@
       if (isAdmin()) document.body.classList.add('admin-mode');
 
 
-      // ===== AI 助手：预定好的对话 =====
+      // ===== 李铭苑：预定好的对话 =====
       function initAi() {
         var panel = document.getElementById('aiPanel');
         var menuEntry = document.getElementById('aiMenuBtn');
@@ -2623,7 +2623,7 @@
           return el;
         }
 
-        var SELF_INTRO = '我是李铭苑，江西吉安遂川人，2010 年 12 月 16 日出生（16 岁，射手座），这个网页里的 AI 助手。能帮你了解网站怎么用、回答常见问题，也能帮你打开上传、删除等窗口。';
+        var SELF_INTRO = '我是李铭苑，江西吉安遂川人，2010 年 12 月 16 日出生（16 岁，射手座），这个网页里的 李铭苑。能帮你了解网站怎么用、回答常见问题，也能帮你打开上传、删除等窗口。';
 
         var FEATURE_INTRO = '这里是李铭苑的个人空间，主要功能有：'
           + '① 访问密码门：输对密码才进站，验证一次 60 分钟内免输；'
@@ -2687,7 +2687,7 @@
           // 删除类指令
           if (/(删除|删掉|删了|清空|移除|不要这张)/.test(q) && /(照片|图片|作品|相册|张|图)/.test(q)) {
             if (!aiDeleteEnabled()) {
-              return '我现在还没有删除权限。需要管理员在「管理员设置 → AI 助手自定义对话」上方打开“允许 AI 助手删除照片”，我才能动手；平时我只能帮你打开页面。';
+              return '我现在还没有删除权限。需要管理员在「管理员设置 → 李铭苑自定义对话」上方打开“允许 李铭苑删除照片”，我才能动手；平时我只能帮你打开页面。';
             }
             if (!isAdmin()) {
               clickId('adminBtn');
@@ -2755,7 +2755,7 @@
             text: '上传照片分三步：① 到“我的相册”区域点“＋ 添加图片”；② 从手机相册选图（可以多选），写一句小标题和介绍；③ 点“保存到相册”。照片会压缩后存到 GitHub 仓库的 uploads/ 目录，最新的一张会排在展示区最前面。第一次传之前，要先在「管理员设置 → GitHub 连接」里填一次令牌。' },
           { name: 'delete',
             re: /(怎么|如何|怎样|咋).*(删除|删掉|删照片|清空)|(删除|删照片).*(怎么|在哪|步骤)/,
-            text: '删除照片：① 三条杠 → 管理员设置，输入管理员密码；② 回到相册，照片上会出现“删除”，能单张删，也能勾选多张批量删；③ 删掉的照片会进回收站，30 分钟内点“撤回”就能恢复。也可以让我代删——需要管理员在后台打开“允许 AI 助手删除照片”，然后对我说“删掉第 1 张”。' },
+            text: '删除照片：① 三条杠 → 管理员设置，输入管理员密码；② 回到相册，照片上会出现“删除”，能单张删，也能勾选多张批量删；③ 删掉的照片会进回收站，30 分钟内点“撤回”就能恢复。也可以让我代删——需要管理员在后台打开“允许 李铭苑删除照片”，然后对我说“删掉第 1 张”。' },
           { name: 'bg',
             re: /(背景|壁纸).*(怎么|如何|换|改|设置|自定义)|(怎么|如何).*(换背景|改背景)/,
             text: '换背景：三条杠 → 自定义背景。可以选相册里的照片，也能从手机里挑一张，下面的滑块调背景浓淡（越往右越淡、字越清楚）。背景只保存在你这台设备上，别人打开看到的还是默认外观。' },
@@ -2925,10 +2925,10 @@
     })();
   </script>
 
-  <!-- AI 助手 -->
-  <div class="ai-panel" id="aiPanel" role="dialog" aria-label="AI 助手">
+  <!-- 李铭苑 -->
+  <div class="ai-panel" id="aiPanel" role="dialog" aria-label="李铭苑">
     <div class="ai-head">
-      <div><strong>李铭苑</strong><span>AI</span></div>
+      <div><strong>李铭苑</strong><span>人工智能</span></div>
       <button class="ai-close" type="button" id="aiClose" aria-label="关闭">×</button>
     </div>
     <div class="ai-body" id="aiBody"></div>
