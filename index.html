@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="个人网站基础框架，可继续替换文案、图片与链接。" />
+  <title>李铭苑的个人空间</title>
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --surface-soft: #eeece6;
+      --text: #171918;
+      --muted: #666a67;
+      --line: rgba(23, 25, 24, 0.11);
+      --accent: #315efb;
+      --accent-strong: #2045d8;
+      --accent-soft: #e7ecff;
+      --coral: #ff7657;
+      --lime: #d9f27c;
+      --shadow: 0 24px 60px rgba(28, 33, 45, 0.09);
+      --shadow-sm: 0 10px 30px rgba(28, 33, 45, 0.06);
+      --radius-lg: 30px;
+      --radius-md: 22px;
+      --radius-sm: 14px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121416;
+      --surface: rgba(28, 31, 35, 0.88);
+      --surface-solid: #1c1f23;
+      --surface-soft: #25292f;
+      --text: #f4f3ef;
+      --muted: #a8ada9;
+      --line: rgba(255, 255, 255, 0.11);
+      --accent: #7691ff;
+      --accent-strong: #95a9ff;
+      --accent-soft: rgba(118, 145, 255, 0.14);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+      transition: background .25s ease, color .25s ease;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .28;
+      z-index: -1;
+      background-image: radial-gradient(rgba(49, 94, 251, .12) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: linear-gradient(to bottom, #000, transparent 72%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .container { width: min(1140px, calc(100% - 40px)); margin: 0 auto; }
+
+    /* 顶部导航 */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 14px 0 8px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 11px 14px 11px 20px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: grid; place-items: center;
+      color: #fff; background: var(--text);
+      font-family: "Noto Serif SC", serif; font-size: 15px;
+    }
+    html[data-theme="dark"] .brand-mark { color: #141619; background: #f4f3ef; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      padding: 7px 14px; border-radius: 999px;
+      color: var(--muted); font-size: 14px; font-weight: 500;
+      transition: color .2s, background .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--surface-soft); }
+    .nav-links .nav-admin { color: var(--muted); font-size: 13px; }
+    .nav-links .nav-admin:hover { color: var(--accent); }
+    .nav-links.open .nav-admin {
+      margin-top: 6px; padding-top: 13px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid var(--line); background: transparent; color: var(--text);
+      display: grid; place-items: center; transition: transform .2s, background .2s;
+    }
+    .icon-btn:hover { transform: rotate(10deg); background: var(--surface-soft); }
+    .menu-btn { display: none; }
+
+    /* 首屏 */
+    .hero {
+      position: relative;
+      min-height: 650px;
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      align-items: center;
+      gap: 64px;
+      padding: 72px 0 90px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #40c977; box-shadow: 0 0 0 4px rgba(64, 201, 119, .14); }
+    h1 {
+      margin: 26px 0 22px;
+      font-family: "Noto Serif SC", Georgia, serif;
+      font-size: clamp(42px, 6vw, 74px);
+      line-height: 1.16;
+      letter-spacing: -.04em;
+    }
+    h1 em { font-style: normal; color: var(--accent); position: relative; white-space: nowrap; }
+    h1 em::after {
+      content: ""; position: absolute; left: 2%; right: 2%; bottom: -4px; height: 10px;
+      background: var(--lime); border-radius: 999px; z-index: -1; transform: rotate(-2deg);
+    }
+    .hero-desc { max-width: 560px; margin: 0; color: var(--muted); font-size: 17px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 48px; padding: 11px 22px; border-radius: 999px;
+      border: 1px solid var(--line); font-weight: 600; font-size: 15px;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-secondary { background: var(--surface); color: var(--text); }
+
+    .hero-visual { position: relative; }
+    .profile-card {
+      position: relative;
+      padding: 30px;
+      min-height: 420px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transform: rotate(2deg);
+    }
+    .profile-card::before {
+      content: ""; position: absolute; width: 280px; height: 280px; right: -80px; top: -80px;
+      border-radius: 50%; background: var(--accent-soft);
+    }
+    .profile-card::after {
+      content: ""; position: absolute; width: 180px; height: 180px; left: -60px; bottom: -50px;
+      border-radius: 42% 58% 60% 40%; background: var(--lime); opacity: .75;
+    }
+    .card-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+    .avatar {
+      position: relative; z-index: 1;
+      width: 124px; height: 124px; margin: 42px auto 26px;
+      display: grid; place-items: center; border-radius: 36px;
+      background: var(--accent); color: #fff;
+      font-family: "Noto Serif SC", serif; font-size: 46px; font-weight: 700;
+      box-shadow: 14px 14px 0 var(--lime);
+      transform: rotate(-5deg);
+    }
+    .profile-name { position: relative; z-index: 1; text-align: center; font-size: 24px; font-weight: 700; margin: 0; }
+    .profile-sub { position: relative; z-index: 1; text-align: center; color: var(--muted); font-size: 14px; margin: 6px 0 28px; }
+    .tag-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .tag { padding: 6px 12px; border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: 12px; font-weight: 500; }
+    .float-note {
+      position: absolute; right: -18px; bottom: -20px; z-index: 3;
+      padding: 13px 18px; border-radius: 16px;
+      background: #171918; color: #fff; box-shadow: var(--shadow);
+      font-size: 13px; transform: rotate(-5deg);
+    }
+    .float-note span { color: var(--lime); margin-right: 6px; }
+
+    /* 通用区块 */
+    section { padding: 76px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 34px; }
+    .section-kicker { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; }
+    h2 { margin: 0; font-family: "Noto Serif SC", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.28; letter-spacing: -.03em; }
+    .section-note { max-width: 360px; color: var(--muted); font-size: 14px; margin: 0; }
+
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .panel {
+      padding: 32px; border-radius: var(--radius-md);
+      border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm);
+    }
+    .panel h3 { margin: 0 0 12px; font-size: 21px; }
+    .panel p { color: var(--muted); margin: 0 0 22px; font-size: 15px; }
+    .info-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .info-list li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+    .info-list li:last-child { border-bottom: 0; }
+    .info-list span:first-child { color: var(--muted); }
+    .info-list span:last-child { font-weight: 500; }
+
+    /* 内容卡片区 */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .filter-btn {
+      padding: 8px 17px; border-radius: 999px; border: 1px solid var(--line);
+      color: var(--muted); background: var(--surface); font-size: 14px; font-weight: 500;
+    }
+    .filter-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .content-card {
+      border: 1px solid var(--line); border-radius: var(--radius-md);
+      background: var(--surface-solid); overflow: hidden; box-shadow: var(--shadow-sm);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .content-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    .card-cover {
+      height: 158px; padding: 20px; display: flex; align-items: flex-end; justify-content: space-between;
+      font-weight: 700; color: #161817;
+    }
+    .cover-1 { background: linear-gradient(135deg, #dce5ff, #8fa9ff); }
+    .cover-2 { background: linear-gradient(135deg, #fff0df, #ffad8d); }
+    .cover-3 { background: linear-gradient(135deg, #eef9ca, #c6e65f); }
+    .cover-4 { background: linear-gradient(135deg, #e5defc, #b5a0f5); }
+    .cover-5 { background: linear-gradient(135deg, #d8f3ef, #78d4c8); }
+    .cover-6 { background: linear-gradient(135deg, #f5e6eb, #e8adc0); }
+    .cover-num { font-family: "Noto Serif SC", serif; font-size: 34px; opacity: .75; }
+    .pill { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.7); font-size: 11px; font-weight: 600; }
+    .card-body { padding: 22px; }
+    .card-body h3 { margin: 0 0 8px; font-size: 18px; }
+    .card-body p { margin: 0 0 20px; color: var(--muted); font-size: 14px; min-height: 46px; }
+    .text-link {
+      border: 0; background: none; padding: 0; color: var(--accent);
+      font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .text-link:hover { text-decoration: underline; }
+    .content-card.hidden { display: none; }
+
+    /* 链接跳转区 */
+    .links-panel {
+      padding: 34px;
+      border-radius: var(--radius-lg);
+      background: #191c22; color: #f8f7f3;
+      position: relative; overflow: hidden;
+    }
+    .links-panel::after {
+      content: ""; position: absolute; width: 300px; height: 300px; right: -100px; top: -120px;
+      border-radius: 50%; background: rgba(49, 94, 251, .34); filter: blur(20px);
+    }
+    .links-intro { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px; }
+    .links-intro h3 { margin: 0 0 4px; font-size: 21px; }
+    .links-intro p { margin: 0; color: #aeb4bf; font-size: 14px; }
+    .links-list { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .link-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.075);
+      border: 1px solid rgba(255,255,255,.1); transition: background .2s, transform .2s;
+    }
+    .link-item:hover { background: rgba(255,255,255,.14); transform: translateX(3px); }
+    .link-left { display: flex; align-items: center; gap: 14px; }
+    .link-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: #191c22; font-weight: 800; font-size: 14px; }
+    .link-title { display: block; font-weight: 600; font-size: 15px; }
+    .link-url { display: block; color: #9fa6b2; font-size: 12px; }
+    .arrow { font-size: 20px; color: var(--lime); }
+
+    /* 联系区 */
+    .contact-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 30px;
+      padding: 42px; border-radius: var(--radius-lg);
+      background: var(--accent-soft); border: 1px solid var(--line);
+    }
+    .contact-box h2 { font-size: clamp(26px, 3.5vw, 38px); }
+    .contact-box p { margin: 10px 0 0; color: var(--muted); }
+    .email-chip {
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+      padding: 12px 16px 12px 20px; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--line);
+      font-size: 14px; font-weight: 600;
+    }
+    .copy-btn { border: 0; border-radius: 999px; padding: 7px 13px; background: var(--text); color: var(--bg); font-size: 12px; }
+
+    footer { padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; padding-top: 22px; border-top: 1px solid var(--line); }
+
+    /* 弹窗与提示 */
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 100; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(10, 12, 16, .52); backdrop-filter: blur(8px);
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      width: min(480px, 100%); padding: 30px; border-radius: 26px;
+      background: var(--surface-solid); color: var(--text); box-shadow: var(--shadow);
+      animation: pop .2s ease;
+    }
+    @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+    .modal h3 { margin: 0 0 10px; font-size: 22px; }
+    .modal p { color: var(--muted); font-size: 15px; margin: 0 0 24px; }
+    .close-btn { border: 1px solid var(--line); background: var(--surface-soft); color: var(--text); width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; z-index: 120;
+      transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+      padding: 11px 20px; border-radius: 999px; background: #171918; color: #fff;
+      font-size: 14px; box-shadow: var(--shadow); transition: .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* 本地相册 */
+    .album-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .album-bar-btn { min-height: 44px; padding: 9px 20px; border-radius: 999px; font-size: 14px; }
+    .album-count { margin-left: auto; color: var(--muted); font-size: 13px; }
+    .album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .album-card {
+      border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden;
+      background: var(--surface-solid); box-shadow: var(--shadow-sm);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .album-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .album-card { position: relative; }
+    .sel-box {
+      position: absolute; top: 10px; left: 10px; z-index: 3;
+      width: 26px; height: 26px; border-radius: 9px; background: rgba(255, 255, 255, .94);
+      align-items: center; justify-content: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .16);
+    }
+    .sel-box input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+    .album-card.picked { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .trash-item { display: flex; gap: 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .trash-item:last-child { border-bottom: 0; }
+    .trash-thumb { width: 62px; height: 62px; object-fit: cover; border-radius: 12px; flex-shrink: 0; background: var(--surface-soft); }
+    .trash-info { flex: 1; min-width: 0; }
+    .trash-info strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .trash-info span { color: var(--muted); font-size: 12px; }
+    .trash-info span.warn { color: #e5484d; }
+    .album-thumb { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--surface-soft); cursor: zoom-in; }
+    .album-body { padding: 16px 18px 18px; }
+    .album-body h4 { margin: 0 0 6px; font-size: 16px; }
+    .album-body p {
+      margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.65;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .album-card-actions { display: flex; gap: 14px; margin-top: 14px; }
+    .mini-link { border: 0; background: none; padding: 0; font-size: 13px; font-weight: 600; color: var(--accent); }
+    .mini-link.danger { color: #e5484d; }
+    .admin-only { display: none !important; }
+    body.admin-mode .admin-only { display: inline-flex !important; }
+    .admin-badge {
+      display: inline-flex; align-items: center; gap: 6px; margin-left: 8px;
+      padding: 3px 9px; border-radius: 999px; background: var(--lime); color: #191c22;
+      font-size: 11px; font-weight: 700;
+    }
+    .album-empty {
+      grid-column: 1 / -1; padding: 52px 24px; text-align: center;
+      border: 1.5px dashed var(--line); border-radius: var(--radius-md); color: var(--muted); font-size: 14px;
+    }
+    .album-empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 6px; }
+
+    .dropzone {
+      display: block; padding: 26px 20px; text-align: center; cursor: pointer;
+      border: 1.5px dashed var(--line); border-radius: 18px; background: var(--surface-soft);
+      color: var(--muted); font-size: 14px; transition: border-color .2s, background .2s;
+    }
+    .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .dropzone strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+    .pick-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .pick-item { position: relative; width: 82px; height: 82px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+    .pick-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pick-remove {
+      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: rgba(12, 14, 18, .68); color: #fff; font-size: 11px; line-height: 1;
+      display: grid; place-items: center;
+    }
+    .form-label { display: block; font-size: 13px; font-weight: 600; margin: 20px 0 8px; }
+    .form-input, .form-textarea {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--surface-soft); color: var(--text); font-size: 14px; outline: none; resize: vertical;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .form-textarea { min-height: 88px; line-height: 1.6; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 22px; }
+    .modal-actions .btn { min-height: 44px; padding: 9px 22px; flex: 1; font-size: 14px; }
+
+    .viewer-img {
+      width: 100%; height: min(56vh, 480px); border-radius: 16px;
+      background: #0d0f12 center / contain no-repeat;
+    }
+    .viewer-title { margin: 18px 0 8px; font-size: 19px; }
+    .viewer-desc { color: var(--muted); font-size: 14.5px; margin: 0; white-space: pre-wrap; }
+    .local-tip {
+      margin-top: 16px; padding: 12px 16px; border-radius: 14px; font-size: 12.5px;
+      background: var(--accent-soft); color: var(--text); line-height: 1.6;
+    }
+
+    /* 密码入口 */
+    .gate {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .gate::before {
+      content: ""; position: absolute; width: 460px; height: 460px; left: -140px; top: -160px;
+      border-radius: 50%; background: var(--accent-soft); filter: blur(10px);
+    }
+    .gate::after {
+      content: ""; position: absolute; width: 380px; height: 380px; right: -130px; bottom: -160px;
+      border-radius: 46% 54% 58% 42%; background: var(--lime); opacity: .8;
+    }
+    .gate.leaving { animation: gateOut .45s ease forwards; }
+    @keyframes gateOut { to { opacity: 0; visibility: hidden; } }
+    .gate-box {
+      position: relative; z-index: 1;
+      width: min(430px, 100%); padding: 38px 34px 32px;
+      border: 1px solid var(--line); border-radius: var(--radius-lg);
+      background: var(--surface-solid); box-shadow: var(--shadow); text-align: center;
+    }
+    .gate-logo {
+      width: 56px; height: 56px; margin: 0 auto 20px; border-radius: 18px;
+      display: grid; place-items: center; background: var(--text); color: var(--bg);
+      font-family: "Noto Serif SC", serif; font-size: 22px; font-weight: 700;
+      box-shadow: 8px 8px 0 var(--lime);
+    }
+    .gate-box h2 { font-size: 24px; margin-bottom: 8px; }
+    .gate-box > p { margin: 0 0 26px; color: var(--muted); font-size: 14px; }
+    .gate-field { display: flex; gap: 9px; }
+    .gate-input {
+      flex: 1; min-width: 0; height: 48px; padding: 0 16px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: var(--surface-soft); color: var(--text); font-size: 15px;
+      outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .gate-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .gate-input.wrong { border-color: #e5484d; animation: shake .3s ease; }
+    @keyframes shake {
+      25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); }
+    }
+    .gate-submit {
+      flex-shrink: 0; height: 48px; padding: 0 22px; border: 0; border-radius: 999px;
+      background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600;
+      transition: transform .2s ease;
+    }
+    .gate-submit:hover { transform: translateY(-2px); }
+    .gate-msg { min-height: 22px; margin: 14px 0 0; font-size: 13px; color: #e5484d; }
+    .gate-foot { margin-top: 22px; color: var(--muted); font-size: 12px; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 48px; padding-top: 48px; }
+      .hero-visual { max-width: 460px; margin: 0 auto; width: 100%; }
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .album-grid { grid-template-columns: repeat(2, 1fr); }
+      .album-count { margin-left: 0; width: 100%; }
+      .nav-links {
+        display: flex; position: absolute; left: 0; right: 0; top: 72px;
+        padding: 12px; border-radius: 26px; flex-direction: column; align-items: stretch;
+        transform-origin: top right;
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transform: translateY(-12px) scale(.94);
+        transition: opacity .26s ease, transform .3s cubic-bezier(.22, 1, .3, 1), visibility .3s;
+      }
+      .nav-links.open {
+        opacity: 1; visibility: visible; pointer-events: auto;
+        transform: translateY(0) scale(1);
+      }
+      .nav-links a { padding: 11px 16px; }
+      .nav-links a {
+        opacity: 0; transform: translateY(-6px);
+        transition: opacity .24s ease, transform .24s ease, background .2s ease, color .2s ease;
+      }
+      .nav-links.open a { opacity: 1; transform: translateY(0); }
+      .nav-links.open a:nth-child(1) { transition-delay: .04s; }
+      .nav-links.open a:nth-child(2) { transition-delay: .07s; }
+      .nav-links.open a:nth-child(3) { transition-delay: .1s; }
+      .nav-links.open a:nth-child(4) { transition-delay: .13s; }
+      .nav-links.open a:nth-child(5) { transition-delay: .16s; }
+      .nav-links.open a:nth-child(6) { transition-delay: .19s; }
+      .nav-links.open a:nth-child(7) { transition-delay: .22s; }
+      .menu-btn { display: grid; }
+      .menu-btn svg { transition: transform .3s cubic-bezier(.22, 1, .3, 1); }
+      .menu-btn[aria-expanded="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+      .menu-btn[aria-expanded="true"] svg { transform: rotate(90deg); }
+    }
+    @media (max-width: 680px) {
+      .container { width: min(100% - 28px, 1140px); }
+      .brand-text { font-size: 14px; }
+      .hero { min-height: auto; padding-bottom: 56px; }
+      .hero-actions .btn { flex: 1; }
+      .profile-card { transform: none; padding: 24px; min-height: 370px; }
+      .float-note { right: 8px; bottom: -18px; }
+      section { padding: 54px 0; }
+      .section-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .about-grid, .cards-grid, .links-list { grid-template-columns: 1fr; }
+      .album-grid { grid-template-columns: 1fr; }
+      .panel, .links-panel { padding: 24px; }
+      .links-intro { flex-direction: column; align-items: flex-start; }
+      .contact-box { flex-direction: column; align-items: flex-start; padding: 28px 24px; }
+      .email-chip { width: 100%; justify-content: space-between; }
+      .footer-inner { flex-direction: column; }
+    }
+    /* ===== 液态玻璃 Liquid Glass ===== */
+    :root {
+      --glass-bg: rgba(255, 255, 255, .42);
+      --glass-bg-strong: rgba(255, 255, 255, .62);
+      --glass-border: rgba(255, 255, 255, .58);
+      --glass-blur: 32px;
+      --glass-gloss: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .06) 40%, rgba(255, 255, 255, 0) 62%);
+      --glass-rim: linear-gradient(155deg,
+          rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, .45) 18%,
+          rgba(255, 255, 255, .06) 44%, rgba(255, 255, 255, .12) 68%,
+          rgba(255, 255, 255, .72) 100%);
+      --glass-depth: 0 22px 50px -20px rgba(31, 46, 82, .38), 0 3px 10px rgba(31, 46, 82, .06);
+      --glass-depth-hover: 0 30px 66px -22px rgba(31, 46, 82, .46), 0 4px 14px rgba(31, 46, 82, .08);
+      --glass-inner:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 1px rgba(255, 255, 255, .45),
+        inset 1px 0 0 rgba(255, 255, 255, .55),
+        inset -1px 0 0 rgba(255, 255, 255, .55);
+    }
+    html[data-theme="dark"] {
+      --glass-bg: rgba(27, 31, 39, .46);
+      --glass-bg-strong: rgba(32, 37, 46, .62);
+      --glass-border: rgba(255, 255, 255, .12);
+      --glass-gloss: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 46%);
+      --glass-rim: linear-gradient(155deg,
+          rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .16) 20%,
+          rgba(255, 255, 255, .02) 46%, rgba(255, 255, 255, .07) 70%,
+          rgba(255, 255, 255, .3) 100%);
+      --glass-depth: 0 22px 50px -20px rgba(0, 0, 0, .55), 0 3px 10px rgba(0, 0, 0, .3);
+      --glass-depth-hover: 0 30px 66px -22px rgba(0, 0, 0, .62), 0 4px 14px rgba(0, 0, 0, .34);
+      --glass-inner: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 1px rgba(255, 255, 255, .06);
+    }
+
+    /* 背景光斑：缓慢浮动，给玻璃提供折射层次 */
+    .bg-blobs { position: fixed; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; }
+    .bg-blobs i {
+      position: absolute; display: block; border-radius: 50%;
+      filter: blur(80px) saturate(145%); opacity: .5;
+      animation: blobFloat 28s ease-in-out infinite alternate;
+    }
+    .bg-blobs i:nth-child(1) { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: radial-gradient(circle at 40% 40%, #a7bdff, transparent 70%); }
+    .bg-blobs i:nth-child(2) { width: 40vw; height: 40vw; right: -10vw; top: 6vh; background: radial-gradient(circle at 50% 50%, #ffd2ad, transparent 70%); animation-duration: 34s; animation-delay: -6s; }
+    .bg-blobs i:nth-child(3) { width: 44vw; height: 44vw; left: 18vw; bottom: -18vw; background: radial-gradient(circle at 50% 50%, #d9f6a6, transparent 70%); animation-duration: 30s; animation-delay: -12s; }
+    .bg-blobs i:nth-child(4) { width: 30vw; height: 30vw; right: 16vw; bottom: 12vh; background: radial-gradient(circle at 50% 50%, #c9b8ff, transparent 70%); opacity: .38; animation-duration: 38s; animation-delay: -4s; }
+    html[data-theme="dark"] .bg-blobs i { opacity: .3; }
+    @keyframes blobFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(3vw, -3vh, 0) scale(1.06); }
+      100% { transform: translate3d(-2vw, 4vh, 0) scale(.97); }
+    }
+
+    /* 玻璃基体 */
+    .nav, .panel, .content-card, .album-card, .contact-box, .modal, .gate-box,
+    .email-chip, .nav-links, .local-tip, .links-panel, .trash-item {
+      position: relative;
+      background-color: var(--glass-bg);
+      background-image: var(--glass-gloss);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%) brightness(1.03);
+      backdrop-filter: blur(var(--glass-blur)) saturate(185%) brightness(1.03);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-depth), var(--glass-inner);
+      transition: background-color .3s ease, box-shadow .3s ease, transform .25s ease;
+    }
+    .content-card, .album-card, .panel, .modal, .gate-box { background-color: var(--glass-bg-strong); }
+
+    /* 边缘折射：一圈渐变高光环 */
+    .nav::after, .panel::after, .content-card::after, .album-card::after, .contact-box::after,
+    .modal::after, .gate-box::after, .email-chip::after, .nav-links::after, .links-panel::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+      background: var(--glass-rim);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      pointer-events: none; z-index: 6;
+    }
+
+    /* 悬停：玻璃更亮、更厚 */
+    .content-card:hover, .album-card:hover, .panel:hover, .email-chip:hover {
+      background-color: rgba(255, 255, 255, .74);
+      box-shadow: var(--glass-depth-hover), var(--glass-inner);
+    }
+    html[data-theme="dark"] .content-card:hover,
+    html[data-theme="dark"] .album-card:hover,
+    html[data-theme="dark"] .panel:hover { background-color: rgba(40, 46, 57, .76); }
+    .content-card:hover, .album-card:hover { transform: translateY(-5px) scale(1.004); }
+
+    /* 导航 */
+    .nav { overflow: visible; background-color: var(--glass-bg-strong); }
+    .nav > * { position: relative; z-index: 2; }
+    .nav-links { overflow: hidden; }
+    .nav-links > * { position: relative; z-index: 2; }
+
+    /* 弹窗与遮罩 */
+    .modal-mask {
+      background: rgba(11, 15, 23, .3);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+    }
+    .modal { border-radius: 30px; }
+    .gate { background: var(--bg); }
+    .gate-box { border-radius: 34px; overflow: hidden; }
+    .gate-box > * { position: relative; z-index: 2; }
+
+    /* 深色玻璃面板（快速链接区） */
+    .links-panel {
+      background-color: rgba(18, 22, 30, .66);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 46%);
+      border: 1px solid rgba(255, 255, 255, .14);
+      box-shadow: 0 26px 60px -22px rgba(8, 12, 20, .5), inset 0 1px 0 rgba(255, 255, 255, .18);
+    }
+    .links-panel .link-item {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .11);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      transition: background .2s, transform .2s, border-color .2s;
+    }
+    .links-panel .link-item:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .24); }
+
+    /* 按钮与输入：胶囊玻璃 */
+    .btn {
+      background-color: var(--glass-bg-strong);
+      background-image: var(--glass-gloss);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 26px -14px rgba(31, 46, 82, .4), var(--glass-inner);
+    }
+    .btn:hover { box-shadow: 0 16px 34px -16px rgba(31, 46, 82, .5), var(--glass-inner); }
+    .btn-primary {
+      background-color: rgba(22, 25, 24, .94);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 55%);
+      color: #fff; border-color: rgba(255, 255, 255, .22);
+      box-shadow: 0 14px 30px -16px rgba(18, 22, 34, .7), inset 0 1px 0 rgba(255, 255, 255, .32);
+    }
+    html[data-theme="dark"] .btn-primary {
+      background-color: rgba(246, 245, 241, .94);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .2));
+      color: #14161a; border-color: rgba(255, 255, 255, .6);
+    }
+    .gate-input, .form-input, .form-textarea {
+      background-color: rgba(255, 255, 255, .5);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 2px 6px rgba(31, 46, 82, .08), inset 0 1px 0 rgba(255, 255, 255, .9);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    }
+    html[data-theme="dark"] .gate-input,
+    html[data-theme="dark"] .form-input,
+    html[data-theme="dark"] .form-textarea { background-color: rgba(255, 255, 255, .08); }
+    .gate-submit, .copy-btn {
+      box-shadow: 0 10px 24px -12px rgba(18, 22, 34, .6), inset 0 1px 0 rgba(255, 255, 255, .3);
+    }
+
+    /* 小元素：磨砂 */
+    .tag, .pill, .link-icon, .sel-box, .toast, .float-note, .album-empty, .trash-thumb, .album-thumb {
+      -webkit-backdrop-filter: blur(10px) saturate(160%);
+      backdrop-filter: blur(10px) saturate(160%);
+    }
+    .album-empty { background-color: rgba(255, 255, 255, .3); border-style: dashed; }
+    .local-tip { border-radius: 16px; }
+    .footer-inner { border-top: 1px solid var(--glass-border); }
+
+    @media (max-width: 680px) {
+      :root { --glass-blur: 22px; }
+      .bg-blobs i { filter: blur(56px) saturate(135%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-blobs i { animation: none; }
+      .content-card:hover, .album-card:hover { transform: none; }
+    }
+
+    @media (max-width: 900px) {
+      .nav-wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255, 255, 255, .74); }
+      html[data-theme="dark"] .nav { background-color: rgba(26, 31, 39, .82); }
+      .nav-links {
+        position: absolute; left: 0; right: 0; top: 72px;
+        background-color: rgba(255, 255, 255, .30);
+        -webkit-backdrop-filter: blur(44px) saturate(210%) brightness(1.08);
+        backdrop-filter: blur(44px) saturate(210%) brightness(1.08);
+        box-shadow: 0 30px 64px -24px rgba(24, 34, 60, .38), var(--glass-inner);
+      }
+      html[data-theme="dark"] .nav-links {
+        background-color: rgba(22, 26, 34, .34);
+        -webkit-backdrop-filter: blur(44px) saturate(200%) brightness(.96);
+        backdrop-filter: blur(44px) saturate(200%) brightness(.96);
+      }
+    }
+
+    /* ===== AI 助手 ===== */
+    .ai-fab {
+      position: fixed; right: 20px; bottom: 24px; z-index: 70;
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.55);
+      background: rgba(255,255,255,.42);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 10px 30px rgba(28,32,48,.18), inset 0 1px 0 rgba(255,255,255,.75);
+      color: #1b1f2a; font-size: 13px; font-weight: 700; letter-spacing: .5px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease;
+    }
+    .ai-fab:hover { transform: translateY(-3px) scale(1.04); }
+    .ai-fab:active { transform: scale(.96); }
+
+    .ai-panel {
+      position: fixed; right: 20px; bottom: 92px; z-index: 71;
+      width: 340px; max-width: calc(100vw - 32px);
+      height: 440px; max-height: calc(100vh - 140px);
+      display: flex; flex-direction: column;
+      border-radius: 22px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.55);
+      background: rgba(255,255,255,.52);
+      -webkit-backdrop-filter: blur(34px) saturate(180%);
+      backdrop-filter: blur(34px) saturate(180%);
+      box-shadow: 0 24px 60px rgba(24,28,42,.24), inset 0 1px 0 rgba(255,255,255,.7);
+      opacity: 0; visibility: hidden; transform: translateY(14px) scale(.97);
+      transform-origin: bottom right;
+      transition: opacity .28s ease, transform .32s cubic-bezier(.22,1,.36,1), visibility .28s;
+    }
+    .ai-panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+
+    .ai-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.5);
+      background: rgba(255,255,255,.34);
+    }
+    .ai-head strong { font-size: 14px; letter-spacing: .3px; }
+    .ai-head span { font-size: 11px; color: #6b7180; margin-left: 8px; }
+    .ai-close {
+      border: 0; background: rgba(255,255,255,.5); width: 28px; height: 28px;
+      border-radius: 50%; cursor: pointer; font-size: 15px; line-height: 1; color: #1b1f2a;
+    }
+
+    .ai-body { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .ai-msg { max-width: 82%; padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; word-break: break-word; }
+    .ai-msg.bot { align-self: flex-start; background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.7); }
+    .ai-msg.me { align-self: flex-end; background: #1b1f2a; color: #fff; }
+    .ai-tips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 10px; }
+    .ai-tip {
+      border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.5);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; color: #3b4152; cursor: pointer;
+    }
+    .ai-tip:hover { background: rgba(255,255,255,.8); }
+
+    .ai-foot { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.34); }
+    .ai-input {
+      flex: 1; min-height: 40px; border-radius: 12px; padding: 0 12px; font-size: 13.5px;
+      border: 1px solid rgba(255,255,255,.8); background: rgba(255,255,255,.7); color: #1b1f2a; outline: none;
+    }
+    .ai-send {
+      min-height: 40px; padding: 0 16px; border-radius: 12px; border: 0;
+      background: #1b1f2a; color: #fff; font-size: 13px; cursor: pointer;
+    }
+    @media (max-width: 640px) {
+      .ai-panel { right: 12px; left: 12px; width: auto; bottom: 84px; height: 60vh; }
+      .ai-fab { right: 16px; bottom: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 液态玻璃背景光斑 -->
+  <div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <!-- 密码入口 -->
+  <div class="gate" id="gate">
+    <div class="gate-box">
+      <div class="gate-logo">M</div>
+      <h2>请输入访问密码</h2>
+      <p>这是私人页面，通过验证后才能进入。</p>
+      <form class="gate-field" id="gateForm" autocomplete="off">
+        <input class="gate-input" id="gateInput" type="password" inputmode="numeric" placeholder="请输入密码" aria-label="访问密码" />
+        <button class="gate-submit" type="submit">进入</button>
+      </form>
+      <p class="gate-msg" id="gateMsg"></p>
+    </div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <div class="nav-wrap">
+    <nav class="nav container" aria-label="主导航">
+      <a href="#home" class="brand" aria-label="返回首页">
+        <span class="brand-mark">M</span>
+        <span class="brand-text">李铭苑</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#home" class="active">首页</a>
+        <a href="#about">关于我</a>
+        <a href="#explore">内容展示</a>
+        <a href="#album">我的相册</a>
+        <a href="#links">快速链接</a>
+        <a href="#contact">联系我</a>
+        <a href="#" id="aiMenuBtn">AI 助手</a>
+        <a href="#" id="adminBtn" class="nav-admin">管理员设置</a>
+        <a href="#" id="albumTrashBtn" class="nav-admin admin-only">回收站 <span id="trashBadge" style="margin-left:2px">0</span></a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色模式" title="切换深浅色模式">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="展开菜单" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="container">
+    <!-- 首屏区域 -->
+    <header class="hero" id="home">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> 网站初版已搭建 · 素材可随时替换</div>
+        <h1>把喜欢的东西，<br><em>认真分享</em>出来。</h1>
+        <p class="hero-desc">这里预留了你的主标题、个人介绍和引导按钮。等你把文案、图片或想放的内容发来，我会直接把这一页改成你的专属网站。</p>
+        <div class="hero-actions">
+          <a href="#explore" class="btn btn-primary">看看内容展示 <span>→</span></a>
+          <a href="#links" class="btn btn-secondary">测试链接跳转</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="个人形象卡片占位">
+        <div class="profile-card">
+          <div class="card-top">
+            <span>PROFILE CARD</span>
+            <span># 待更新</span>
+          </div>
+          <div class="avatar">Hi</div>
+          <p class="profile-name">李铭苑</p>
+          <p class="profile-sub">一句话介绍 · 兴趣标签 · 所在城市</p>
+          <div class="tag-row">
+            <span class="tag">标签一</span>
+            <span class="tag">标签二</span>
+            <span class="tag">标签三</span>
+            <span class="tag">+ 自定义</span>
+          </div>
+        </div>
+        <div class="float-note"><span>●</span> 手机与电脑均可浏览</div>
+      </div>
+    </header>
+
+    <!-- 关于我 -->
+    <section id="about">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">01 · About</div>
+          <h2>这里放你的介绍</h2>
+        </div>
+        <p class="section-note">以下都是占位内容，之后可以改成个人介绍、项目介绍、品牌故事或店铺说明。</p>
+      </div>
+      <div class="about-grid">
+        <div class="panel">
+          <h3>一段简短的自我介绍</h3>
+          <p>你可以把想写的文字直接发给我，不用整理格式。我会帮你提炼成适合网页展示的长短段落，并配上合适的标题。</p>
+          <div class="tag-row" style="justify-content:flex-start">
+            <span class="tag">身份 / 职业</span>
+            <span class="tag">兴趣方向</span>
+            <span class="tag">正在做的事</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>基础信息栏</h3>
+          <ul class="info-list">
+            <li><span>昵称 / 名称</span><span>李铭苑</span></li>
+            <li><span>网站主题</span><span>待你确认</span></li>
+            <li><span>展示内容</span><span>文字 / 图片 / 链接均可</span></li>
+            <li><span>联系邮箱</span><span>hello@example.com</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 内容展示区 -->
+    <section id="explore">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">02 · Showcase</div>
+          <h2>内容卡片展示区</h2>
+        </div>
+        <p class="section-note">你在相册里上传的照片会自动出现在这里，最新的一张排在最前面。</p>
+      </div>
+
+
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <!-- 本地相册 -->
+    <section id="album">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">03 · Album</div>
+          <h2>我的本地相册</h2>
+        </div>
+        <p class="section-note">点“添加图片”选择照片、写一段介绍并保存，照片会依次出现在上面的展示区里。</p>
+      </div>
+
+      <div class="album-toolbar">
+        <button class="btn btn-primary album-bar-btn" type="button" id="albumAddBtn">＋ 添加图片</button>
+        <button class="btn btn-secondary album-bar-btn" type="button" id="albumImportBtn">导入到网页</button>
+        <button class="btn btn-secondary album-bar-btn admin-only" type="button" id="albumSelectAll">全选</button>
+        <button class="btn btn-secondary album-bar-btn admin-only" type="button" id="albumDeleteSel" style="color:#e5484d">删除所选</button>
+        <span class="album-count" id="albumCount">共 0 张</span>
+      </div>
+
+      <div class="album-grid" id="albumGrid"></div>
+      <div class="local-tip">
+        提示：照片会压缩后上传到 GitHub 仓库，换设备、换浏览器都能看到，任何人打开这个网页都能看到同一份相册。
+      </div>
+    </section>
+
+    <!-- 快速链接 -->
+    <section id="links">
+      <div class="links-panel">
+        <div class="links-intro">
+          <div>
+            <h3>快速链接区 · 点一下就能跳转</h3>
+            <p>下面先放了几个示例外部链接，点击后会打开新标签页，不影响当前网站。</p>
+          </div>
+          <a href="#home" class="btn" style="background:#d9f27c;color:#191c22;border:0;min-height:42px;padding:8px 18px;font-size:13px">回到顶部 ↑</a>
+        </div>
+        <div class="links-list">
+          <a class="link-item" href="https://github.com/ChatGPT-IPhone" target="_blank" rel="noopener noreferrer">
+            <span class="link-left"><span class="link-icon">GH</span><span><span class="link-title">我的 GitHub</span><span class="link-url">github.com/ChatGPT-IPhone</span></span></span>
+            <span class="arrow">↗</span>
+          </a>
+          <a class="link-item" href="https://www.apple.com" target="_blank" rel="noopener noreferrer">
+            <span class="link-left"><span class="link-icon">A</span><span><span class="link-title">Apple 官网</span><span class="link-url">https://www.apple.com</span></span></span>
+            <span class="arrow">↗</span>
+          </a>
+          <a class="link-item" href="https://www.xiaohongshu.com" target="_blank" rel="noopener noreferrer">
+            <span class="link-left"><span class="link-icon">薯</span><span><span class="link-title">小红书示例</span><span class="link-url">https://www.xiaohongshu.com</span></span></span>
+            <span class="arrow">↗</span>
+          </a>
+          <a class="link-item" href="https://www.douyin.com" target="_blank" rel="noopener noreferrer">
+            <span class="link-left"><span class="link-icon">音</span><span><span class="link-title">抖音网页版示例</span><span class="link-url">https://www.douyin.com</span></span></span>
+            <span class="arrow">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 联系区 -->
+    <section id="contact">
+      <div class="contact-box">
+        <div>
+          <div class="section-kicker">04 · Contact</div>
+          <h2>联系方式 / 其他入口</h2>
+          <p>邮箱、社交账号、二维码图片或留言入口，都可以放在这里。</p>
+        </div>
+        <div class="email-chip">
+          <span>hello@example.com</span>
+          <button class="copy-btn" type="button" id="copyEmail">复制邮箱</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner container">
+      <span>© 520 李铭苑</span>
+      <span>文案、图片、颜色、跳转链接均可继续修改</span>
+    </div>
+  </footer>
+
+  <!-- 相册：添加弹窗 -->
+  <div class="modal-mask" id="albumMask" role="dialog" aria-modal="true" aria-labelledby="albumModalTitle">
+    <div class="modal" style="width:min(560px,100%);max-height:86vh;overflow-y:auto">
+      <div class="modal-head">
+        <h3 id="albumModalTitle">添加图片</h3>
+        <button class="close-btn" type="button" id="albumClose" aria-label="关闭">✕</button>
+      </div>
+      <label class="dropzone" for="albumFile">
+        <strong>点击选择照片</strong>
+        支持一次选多张，也可以在手机上从相册选取
+      </label>
+      <input type="file" id="albumFile" accept="image/*" multiple hidden />
+      <div class="pick-row" id="pickRow"></div>
+
+      <label class="form-label" for="albumTitle">小标题（可不填）</label>
+      <input class="form-input" id="albumTitle" type="text" placeholder="例如：周末在江边拍的照片" maxlength="40" />
+
+      <label class="form-label" for="albumDesc">介绍文字（可不填）</label>
+      <textarea class="form-textarea" id="albumDesc" placeholder="写点什么吧，例如拍摄地点、当时的心情…" maxlength="500"></textarea>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="albumCancel">取消</button>
+        <button class="btn btn-primary" type="button" id="albumSave">保存到相册</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理员设置 -->
+  <div class="modal-mask" id="adminMask" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal" style="width:min(460px,100%);max-height:88vh;overflow-y:auto">
+      <div class="modal-head">
+        <h3 id="adminTitle">管理员设置</h3>
+        <button class="close-btn" type="button" id="adminClose" aria-label="关闭">✕</button>
+      </div>
+
+      <div id="adminStep1">
+        <p style="color:var(--muted);font-size:13.5px;margin:0">输入管理员密码后可以修改访问密码。注意：修改后的密码只在当前这台设备的浏览器生效，其他访客仍是网页内置的默认密码。</p>
+        <label class="form-label" for="adminPwd">管理员密码</label>
+        <input class="form-input" id="adminPwd" type="password" inputmode="numeric" placeholder="请输入管理员密码" autocomplete="off" />
+        <p class="gate-msg" id="adminMsg" style="text-align:left"></p>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" type="button" id="adminCancel">取消</button>
+          <button class="btn btn-primary" type="button" id="adminVerify">验证</button>
+        </div>
+      </div>
+
+      <div id="adminStep2" style="display:none">
+        <p style="color:var(--muted);font-size:13.5px;margin:0 0 4px">当前访问密码：<b id="adminCurrentPwd" style="color:var(--text)"></b></p>
+        <label class="form-label" for="newPwd">新的访问密码</label>
+        <input class="form-input" id="newPwd" type="text" placeholder="建议 6-12 位数字或字母" maxlength="20" autocomplete="off" />
+        <label class="form-label" for="newPwd2">再输入一次确认</label>
+        <input class="form-input" id="newPwd2" type="password" placeholder="重复新密码" maxlength="20" autocomplete="off" />
+        <p class="gate-msg" id="adminMsg2" style="text-align:left"></p>
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+          <p style="font-size:13px;font-weight:600;margin:0 0 4px">作品管理 <span class="admin-badge">管理员模式已开启</span></p>
+          <p style="color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.6">
+            开启后，相册卡片和照片大图里会出现“删除”按钮，只有你能看到和操作，其他访客看不到。
+          </p>
+          <button class="btn btn-secondary" type="button" id="adminClearAlbum" style="color:#e5484d;min-height:42px;padding:8px 18px;font-size:13.5px;width:100%">清空相册（不可恢复）</button>
+        </div>
+
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+          <p style="font-size:13px;font-weight:600;margin:0 0 4px">GitHub 连接 <span class="admin-badge">上传和删除靠它</span></p>
+          <p style="color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.6">
+            这个站没有服务器，照片和清单都存在 GitHub 仓库里。填一次令牌，这台设备就能上传、删除；令牌只留在你本机浏览器，不会写进网页。换手机需要再填一次。
+          </p>
+          <label class="form-label" for="ghTokenInput">GitHub 令牌</label>
+          <input class="form-input" id="ghTokenInput" type="password" placeholder="ghp_ 或 github_pat_ 开头" maxlength="200" autocomplete="off" />
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <button class="btn btn-secondary" type="button" id="ghTokenSave" style="min-height:40px;padding:6px 14px;font-size:13px">保存并测试</button>
+            <button class="btn btn-secondary" type="button" id="ghTokenClear" style="min-height:40px;padding:6px 14px;font-size:13px;color:#e5484d">清除</button>
+          </div>
+          <p class="gate-msg" id="ghTokenMsg" style="text-align:left"></p>
+        </div>
+
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+          <p style="font-size:13px;font-weight:600;margin:0 0 4px">AI 助手自定义对话</p>
+          <p style="color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.6">
+            这里写的问答保存在 GitHub 仓库里，所有访客的 AI 都生效。关键词多个用逗号隔开，命中任意一个就回下面这句话。涉及密码的提问始终由系统拦截，不会被覆盖。
+          </p>
+          <div id="aiRules" style="display:flex;flex-direction:column;gap:10px"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-secondary" type="button" id="aiRuleAdd" style="min-height:40px;padding:6px 14px;font-size:13px">＋ 新增一条</button>
+            <button class="btn btn-primary" type="button" id="aiRuleSave" style="min-height:40px;padding:6px 14px;font-size:13px">保存</button>
+          </div>
+          <p class="gate-msg" id="aiRuleMsg" style="text-align:left"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" type="button" id="adminReset" style="color:#e5484d">恢复默认</button>
+          <button class="btn btn-primary" type="button" id="adminSavePwd">保存新密码</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导入到网页 -->
+  <div class="modal-mask" id="importMask" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal" style="width:min(520px,100%);max-height:88vh;overflow-y:auto">
+      <div class="modal-head">
+        <h3 id="importTitle">把相册照片导入网页</h3>
+        <button class="close-btn" type="button" id="importClose" aria-label="关闭">✕</button>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 16px">
+        网页是静态的，照片直接传不出去。这里会把你选中的照片和文字打包成一个素材文件，下载后发给我，我就能写进网页，所有人都能看到。
+      </p>
+      <ul class="info-list" style="margin-bottom:18px">
+        <li><span>已选中照片</span><span id="importCount">0 张</span></li>
+        <li><span>素材包大小</span><span id="importSize">0 MB</span></li>
+      </ul>
+      <p style="color:var(--muted);font-size:13px;margin:0">
+        步骤：点下面的按钮下载 → 在对话里把这个文件发给我 → 我做好后，网站里就是永久展示的照片。
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="importCancel">稍后再说</button>
+        <button class="btn btn-primary" type="button" id="importDownload">下载素材包</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 回收站 -->
+  <div class="modal-mask" id="trashMask" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
+    <div class="modal" style="width:min(540px,100%);max-height:86vh;overflow-y:auto">
+      <div class="modal-head">
+        <h3 id="trashTitle">回收站</h3>
+        <button class="close-btn" type="button" id="trashClose" aria-label="关闭">✕</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 10px;line-height:1.6">
+        删除的照片会先放在这里，30 分钟内可以撤回；超时会自动彻底清除。
+      </p>
+      <div id="trashList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" id="trashOk">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 相册：查看大图 -->
+  <div class="modal-mask" id="viewerMask" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+    <div class="modal" style="width:min(680px,100%);max-height:88vh;overflow-y:auto">
+      <div class="modal-head">
+        <h3 id="viewerTitle" style="font-size:17px;color:var(--muted)">照片</h3>
+        <button class="close-btn" type="button" id="viewerClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="viewer-img" id="viewerImg" role="img" aria-label="相册照片"></div>
+      <h4 class="viewer-title" id="viewerName"></h4>
+      <p class="viewer-desc" id="viewerDesc"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary admin-only" type="button" id="viewerDelete" style="color:#e5484d">删除这张</button>
+        <button class="btn btn-primary" type="button" id="viewerOk">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 详情弹窗 -->
+  <div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">详情标题</h3>
+        <button class="close-btn" type="button" id="modalClose" aria-label="关闭弹窗">✕</button>
+      </div>
+      <p id="modalText">详情内容</p>
+      <button class="btn btn-primary" type="button" id="modalOk" style="min-height:42px;padding:8px 20px">知道了</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById('themeBtn');
+      var menuBtn = document.getElementById('menuBtn');
+      var navLinks = document.getElementById('navLinks');
+      var toast = document.getElementById('toast');
+      var toastTimer;
+
+      // 密码入口：验证一次后 1 小时内免输入，过期或关闭浏览器需重新验证
+      // 仓库是公开的，所以密码只存 SHA-256 摘要，源码里看不到明文
+      var SITE_HASH_DEFAULT = '84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882';
+      var ADMIN_HASH = 'dddb79fe3bc0762d0501e9ce77e9061420aa20ac26a06600ab33d0d28b071d01';
+      var PASSWORD_KEY = 'site-access-hash-v1';
+      var UNLOCK_KEY = 'site-gate-unlocked-at';
+      var UNLOCK_DURATION = 60 * 60 * 1000; // 1 小时
+      var gate = document.getElementById('gate');
+      var gateForm = document.getElementById('gateForm');
+      var gateInput = document.getElementById('gateInput');
+      var gateMsg = document.getElementById('gateMsg');
+
+      function sha256(text) {
+        try {
+          return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+            var arr = new Uint8Array(buf), out = '';
+            for (var i = 0; i < arr.length; i++) out += ('00' + arr[i].toString(16)).slice(-2);
+            return out;
+          });
+        } catch (e) { return Promise.resolve(''); }
+      }
+
+      function getSiteHash() {
+        try { return localStorage.getItem(PASSWORD_KEY) || SITE_HASH_DEFAULT; } catch (e) { return SITE_HASH_DEFAULT; }
+      }
+
+      function readUnlocked() {
+        try {
+          var ts = parseInt(localStorage.getItem(UNLOCK_KEY), 10);
+          if (!ts || isNaN(ts)) return false;
+          var elapsed = Date.now() - ts;
+          if (elapsed < 0 || elapsed > UNLOCK_DURATION) {
+            localStorage.removeItem(UNLOCK_KEY);
+            return false;
+          }
+          return true;
+        } catch (e) { return false; }
+      }
+      function saveUnlocked() {
+        try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {}
+      }
+
+      function openGate() {
+        document.body.style.overflow = 'hidden';
+        gate.style.display = '';
+        gate.classList.remove('leaving');
+        setTimeout(function () { gateInput.focus(); }, 260);
+      }
+      function unlockGate() {
+        gateMsg.textContent = '';
+        gate.classList.add('leaving');
+        document.body.style.overflow = '';
+        setTimeout(function () { gate.style.display = 'none'; }, 460);
+        saveUnlocked();
+      }
+
+      if (readUnlocked()) {
+        gate.style.display = 'none';
+        document.body.style.overflow = '';
+      } else {
+        openGate();
+      }
+
+      gateForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var value = gateInput.value.trim();
+        sha256(value).then(function (h) {
+        if (h && h === getSiteHash()) {
+          unlockGate();
+          showToast('验证成功，欢迎光临');
+          return;
+        }
+        gateMsg.textContent = '密码错误';
+        gateInput.classList.add('wrong');
+        setTimeout(function () { gateInput.classList.remove('wrong'); }, 320);
+        setTimeout(function () { window.location.href = 'https://www.apple.com'; }, 700);
+        });
+      });
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+      }
+
+      try {
+        var savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme);
+      } catch (e) {}
+
+      themeBtn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('site-theme', next); } catch (e) {}
+        showToast(next === 'dark' ? '已切换到深色模式' : '已切换到浅色模式');
+      });
+
+      menuBtn.addEventListener('click', function () {
+        var open = navLinks.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      // 点空白处或按 Esc 收起菜单
+      document.addEventListener('click', function (e) {
+        if (!navLinks.classList.contains('open')) return;
+        if (navLinks.contains(e.target) || menuBtn.contains(e.target)) return;
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      navLinks.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          navLinks.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // 导航高亮
+      var sections = document.querySelectorAll('main section, main header');
+      var navItems = document.querySelectorAll('.nav-links a');
+      function highlightNav() {
+        var current = 'home';
+        sections.forEach(function (sec) {
+          if (window.scrollY >= sec.offsetTop - 150) current = sec.id;
+        });
+        navItems.forEach(function (item) {
+          item.classList.toggle('active', item.getAttribute('href') === '#' + current);
+        });
+      }
+      window.addEventListener('scroll', highlightNav, { passive: true });
+
+      // 详情弹窗
+      var modalMask = document.getElementById('modalMask');
+      var modalTitle = document.getElementById('modalTitle');
+      var modalText = document.getElementById('modalText');
+      function closeModal() { modalMask.classList.remove('open'); }
+      document.querySelectorAll('[data-modal-title]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('.content-card');
+          if (card && card._photo) { openViewer(card._photo); return; }
+          modalTitle.textContent = btn.getAttribute('data-modal-title');
+          modalText.textContent = btn.getAttribute('data-modal-text');
+          modalMask.classList.add('open');
+        });
+      });
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      document.getElementById('modalOk').addEventListener('click', closeModal);
+      modalMask.addEventListener('click', function (e) { if (e.target === modalMask) closeModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+      // ===== 本地相册：选图 → 填介绍 → 保存 =====
+      var albumGrid = document.getElementById('albumGrid');
+      var albumCount = document.getElementById('albumCount');
+      var albumMask = document.getElementById('albumMask');
+      var albumFile = document.getElementById('albumFile');
+      var pickRow = document.getElementById('pickRow');
+      var albumTitle = document.getElementById('albumTitle');
+      var albumDesc = document.getElementById('albumDesc');
+      var viewerMask = document.getElementById('viewerMask');
+      var viewerImg = document.getElementById('viewerImg');
+      var viewerName = document.getElementById('viewerName');
+      var viewerDesc = document.getElementById('viewerDesc');
+      var pendingPicks = [];
+      var selectedIds = new Set();
+      var currentViewId = null;
+      var TRASH_LIFETIME = 30 * 60 * 1000; // 回收站保留 30 分钟
+      var ADMIN_TOKEN_KEY = 'site-admin-token';
+
+      function getAdminToken() {
+        try { return localStorage.getItem(ADMIN_TOKEN_KEY) || ''; } catch (e) { return ''; }
+      }
+      function setAdminToken(pwd) {
+        try { localStorage.setItem(ADMIN_TOKEN_KEY, pwd); } catch (e) {}
+      }
+      function clearAdminToken() {
+        try { localStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) {}
+      }
+
+      // ===== 没有服务器：照片和清单都存在 GitHub 仓库里，网页由 GitHub Pages 托管 =====
+      var GH = {
+        owner: 'ChatGPT-IPhone',
+        repo: 'my-space-gallery',
+        branch: 'main',
+        api: 'https://api.github.com'
+      };
+      var GH_TOKEN_KEY = 'site-github-token';
+
+      function ghToken() {
+        try { return (localStorage.getItem(GH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+      }
+      function ghPath(p) { return GH.owner + '/' + GH.repo + '/' + GH.branch + '/' + p; }
+      function ghRaw(p) { return 'https://raw.githubusercontent.com/' + ghPath(p); }
+      function ghCdn(p) { return 'https://cdn.jsdelivr.net/gh/' + GH.owner + '/' + GH.repo + '@' + GH.branch + '/' + p; }
+      function ghMirror(p) { return 'https://raw.gitmirror.com/' + ghPath(p); }
+
+      function ghHeaders(extra) {
+        var h = { 'Accept': 'application/vnd.github+json' };
+        var t = ghToken();
+        if (t) h['Authorization'] = 'Bearer ' + t;
+        if (extra) for (var k in extra) h[k] = extra[k];
+        return h;
+      }
+      function ghContentsUrl(p) {
+        return GH.api + '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + p.split('/').map(encodeURIComponent).join('/');
+      }
+
+      // 读仓库里的 JSON：raw 最快最准，其次 GitHub API，最后 CDN
+      function ghReadJson(p) {
+        var bust = '?t=' + Date.now();
+        var urls = [ghRaw(p) + bust, GH.api + '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + p + '?ref=' + GH.branch + '&t=' + Date.now(), ghCdn(p) + bust];
+        var acceptRaw = [false, true, false];
+        function step(i) {
+          if (i >= urls.length) throw new Error('读取失败');
+          var opt = { cache: 'no-store' };
+          if (acceptRaw[i]) opt.headers = { 'Accept': 'application/vnd.github.raw' };
+          return fetch(urls[i], opt).then(function (r) {
+            if (!r.ok) return step(i + 1);
+            return r.json();
+          }).catch(function () { return step(i + 1); });
+        }
+        return Promise.resolve().then(function () { return step(0); });
+      }
+
+      function ghGetSha(p) {
+        if (!ghToken()) return Promise.resolve(null);
+        return fetch(ghContentsUrl(p) + '?ref=' + GH.branch, { headers: ghHeaders(), cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { return j && j.sha ? j.sha : null; })
+          .catch(function () { return null; });
+      }
+
+      function bufferToBase64(buf) {
+        var bytes = new Uint8Array(buf), chunk = 0x8000, out = '';
+        for (var i = 0; i < bytes.length; i += chunk) {
+          out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(out);
+      }
+      function textToBase64(text) {
+        return bufferToBase64(new TextEncoder().encode(text).buffer);
+      }
+
+      function ghWriteFile(p, base64, message) {
+        if (!ghToken()) return Promise.reject(new Error('还没填 GitHub 令牌'));
+        return ghGetSha(p).then(function (sha) {
+          var body = { message: message, content: base64, branch: GH.branch };
+          if (sha) body.sha = sha;
+          return fetch(ghContentsUrl(p), {
+            method: 'PUT',
+            headers: ghHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(body)
+          });
+        }).then(function (res) {
+          if (res.status === 401 || res.status === 403) throw new Error('GitHub 令牌无效或没有写权限');
+          if (res.status === 409) throw new Error('文件正在被修改，请再点一次');
+          if (!res.ok) throw new Error('写入失败（' + res.status + '）');
+          return res.json();
+        });
+      }
+
+      function ghWriteJson(p, data, message) {
+        return ghWriteFile(p, textToBase64(JSON.stringify(data, null, 2)), message);
+      }
+
+      function ghDeleteFile(p, message) {
+        if (!ghToken()) return Promise.reject(new Error('还没填 GitHub 令牌'));
+        return ghGetSha(p).then(function (sha) {
+          if (!sha) return true;
+          return fetch(ghContentsUrl(p), {
+            method: 'DELETE',
+            headers: ghHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ message: message, sha: sha, branch: GH.branch })
+          }).then(function (res) { return res.ok; });
+        });
+      }
+
+      function readManifest() {
+        return ghReadJson('photos.json').then(function (list) {
+          return Array.isArray(list) ? list : [];
+        }).catch(function () { return []; });
+      }
+
+      function ghUpload(form) {
+        var files = form.getAll ? form.getAll('photos') : [];
+        if (!files.length) return Promise.reject(new Error('没有收到图片'));
+        if (!ghToken()) return Promise.reject(new Error('还没填 GitHub 令牌'));
+        var title = form.get('title') || '';
+        var desc = form.get('desc') || '';
+        var added = [];
+        var chain = readManifest();
+        files.forEach(function (file, i) {
+          chain = chain.then(function (list) {
+            var name = Date.now() + '-' + Math.random().toString(16).slice(2, 8) + '.jpg';
+            return file.arrayBuffer().then(function (buf) {
+              return ghWriteFile('uploads/' + name, bufferToBase64(buf), '上传照片 ' + name);
+            }).then(function () {
+              var rec = {
+                id: 'p' + Date.now() + i + Math.random().toString(16).slice(2, 6),
+                filename: name,
+                title: title,
+                desc: desc,
+                createdAt: Date.now(),
+                deletedAt: null
+              };
+              list.push(rec);
+              added.push(rec);
+              return list;
+            });
+          });
+        });
+        return chain.then(function (list) {
+          return ghWriteJson('photos.json', list, '更新照片清单').then(function () {
+            return {
+              added: added.map(function (r) { return { id: r.id }; }),
+              total: list.length
+            };
+          });
+        });
+      }
+
+      // 前端统一的“接口层”：原来的 Express 接口全部换成 GitHub 仓库读写
+      function api(url, options) {
+        options = options || {};
+        var method = (options.method || 'GET').toUpperCase();
+
+        if (url === '/api/ai') {
+          if (method === 'GET') {
+            return ghReadJson('ai.json').catch(function () { return []; }).then(function (l) {
+              return Array.isArray(l) ? l : [];
+            });
+          }
+          var rules = JSON.parse(options.body || '[]');
+          return ghWriteJson('ai.json', rules, '更新 AI 对话').then(function () {
+            return { ok: true, total: rules.length };
+          });
+        }
+
+        if (url === '/api/photos' && method === 'GET') {
+          return readManifest().then(function (list) {
+            return list.filter(function (p) { return !p.deletedAt; });
+          });
+        }
+
+        if (url === '/api/photos' && method === 'POST') return ghUpload(options.body);
+
+        if (url === '/api/photos' && method === 'DELETE') {
+          return readManifest().then(function (list) {
+            var now = Date.now();
+            list.forEach(function (p) { if (!p.deletedAt) p.deletedAt = now; });
+            return ghWriteJson('photos.json', list, '清空相册到回收站').then(function () { return { ok: true }; });
+          });
+        }
+
+        if (url === '/api/trash' && method === 'GET') {
+          return readManifest().then(function (list) {
+            return list.filter(function (p) { return p.deletedAt; });
+          });
+        }
+
+        var mRestore = url.match(/^\/api\/photos\/([^/]+)\/restore$/);
+        if (mRestore) {
+          var rid = decodeURIComponent(mRestore[1]);
+          return readManifest().then(function (list) {
+            var hit = list.filter(function (p) { return p.id === rid; })[0];
+            if (!hit) throw new Error('这张照片已经不在了');
+            hit.deletedAt = null;
+            return ghWriteJson('photos.json', list, '从回收站恢复：' + (hit.title || hit.filename));
+          }).then(function () { return { ok: true }; });
+        }
+
+        var mPhoto = url.match(/^\/api\/photos\/([^/]+)$/);
+        if (mPhoto && method === 'DELETE') {
+          var pid = decodeURIComponent(mPhoto[1]);
+          return readManifest().then(function (list) {
+            var hit = list.filter(function (p) { return p.id === pid; })[0];
+            if (!hit) throw new Error('这张照片已经不在了');
+            hit.deletedAt = Date.now();
+            return ghWriteJson('photos.json', list, '移到回收站：' + (hit.title || hit.filename));
+          }).then(function () { return { ok: true }; });
+        }
+
+        var mTrash = url.match(/^\/api\/trash\/([^/]+)$/);
+        if (mTrash && method === 'DELETE') {
+          var tid = decodeURIComponent(mTrash[1]);
+          return readManifest().then(function (list) {
+            var hit = list.filter(function (p) { return p.id === tid; })[0];
+            var rest = list.filter(function (p) { return p.id !== tid; });
+            var chain = Promise.resolve(true);
+            if (hit && hit.filename) {
+              chain = ghDeleteFile('uploads/' + hit.filename, '彻底删除 ' + hit.filename);
+            }
+            return chain.then(function () {
+              return ghWriteJson('photos.json', rest, '彻底删除记录');
+            });
+          }).then(function () { return { ok: true }; });
+        }
+
+        return Promise.reject(new Error('未知操作'));
+      }
+
+      function normalize(list) {
+        return (list || []).map(function (it) {
+          var name = it.filename || '';
+          return {
+            id: it.id,
+            filename: name,
+            url: name ? ghCdn('uploads/' + name) : (it.url || ''),
+            photo: name ? ghCdn('uploads/' + name) : (it.url || ''),
+            raw: name ? ghMirror('uploads/' + name) : '',
+            title: it.title,
+            desc: it.desc,
+            createdAt: it.createdAt,
+            deletedAt: it.deletedAt || null
+          };
+        });
+      }
+
+      // 图片加载失败时自动换镜像
+      function imgGuard(img, item) {
+        var tries = [item.raw, ghRaw('uploads/' + (item.filename || ''))].filter(Boolean);
+        img.addEventListener('error', function () {
+          if (!tries.length) return;
+          img.src = tries.shift();
+        });
+      }
+
+      function dbAll() {
+        return api('/api/photos').then(normalize);
+      }
+
+      function dataURLToBlob(dataURL) {
+        var parts = String(dataURL).split(',');
+        var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+        var bin = atob(parts[1]);
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+      }
+
+      function dbAdd(item) {
+        var form = new FormData();
+        form.append('photos', dataURLToBlob(item.photo), 'photo.jpg');
+        form.append('title', item.title || '');
+        form.append('desc', item.desc || '');
+        return api('/api/photos', { method: 'POST', body: form }).then(function (res) {
+          return (res.added && res.added[0]) ? res.added[0].id : true;
+        });
+      }
+
+      function dbDelete(id) {
+        return api('/api/trash/' + encodeURIComponent(id), { method: 'DELETE', admin: true });
+      }
+
+      function dbClear() {
+        return api('/api/photos', { method: 'DELETE', admin: true });
+      }
+
+      // 软删除：移入服务器上的回收站
+      function moveToTrash(id) {
+        return api('/api/photos/' + encodeURIComponent(id), { method: 'DELETE', admin: true })
+          .then(function () { return true; });
+      }
+
+      function dbTrashAll() {
+        return api('/api/trash', { admin: true }).then(normalize);
+      }
+
+      function restoreFromTrash(id) {
+        return api('/api/photos/' + encodeURIComponent(id) + '/restore', { method: 'POST', admin: true })
+          .then(function () { return true; });
+      }
+
+      // 30 分钟过期清理由服务器完成，前端触发刷新即可
+      function purgeExpired() {
+        return Promise.resolve();
+      }
+
+      // 压缩图片，避免占用过多空间
+      function compressImage(file, maxSize) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              var w = img.naturalWidth;
+              var h = img.naturalHeight;
+              var scale = Math.min(1, maxSize / Math.max(w, h));
+              var canvas = document.createElement('canvas');
+              canvas.width = Math.round(w * scale);
+              canvas.height = Math.round(h * scale);
+              var ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              try {
+                resolve(canvas.toDataURL('image/jpeg', 0.82));
+              } catch (err) {
+                reject(err);
+              }
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPicks() {
+        pickRow.innerHTML = '';
+        pendingPicks.forEach(function (src, index) {
+          var wrap = document.createElement('div');
+          wrap.className = 'pick-item';
+          var img = document.createElement('img');
+          img.src = src;
+          img.alt = '待保存照片';
+          var btn = document.createElement('button');
+          btn.className = 'pick-remove';
+          btn.type = 'button';
+          btn.textContent = '✕';
+          btn.setAttribute('aria-label', '移除这张');
+          btn.addEventListener('click', function () {
+            pendingPicks.splice(index, 1);
+            renderPicks();
+          });
+          wrap.appendChild(img);
+          wrap.appendChild(btn);
+          pickRow.appendChild(wrap);
+        });
+      }
+
+      function renderAlbum(items) {
+        albumGrid.innerHTML = '';
+        albumCount.textContent = '共 ' + items.length + ' 张';
+        selectedIds.forEach(function (id) {
+          var still = items.some(function (it) { return it.id === id; });
+          if (!still) selectedIds.delete(id);
+        });
+        if (!items.length) {
+          var empty = document.createElement('div');
+          empty.className = 'album-empty';
+          empty.innerHTML = '<b>相册还是空的</b>点上面的“添加图片”，选几张照片试试';
+          albumGrid.appendChild(empty);
+          return;
+        }
+        items.slice().reverse().forEach(function (item) {
+          var card = document.createElement('article');
+          card.className = 'album-card' + (selectedIds.has(item.id) ? ' picked' : '');
+          card.setAttribute('data-id', item.id);
+
+          var selBox = document.createElement('label');
+          selBox.className = 'sel-box admin-only';
+          var selInput = document.createElement('input');
+          selInput.type = 'checkbox';
+          selInput.checked = selectedIds.has(item.id);
+          selInput.setAttribute('aria-label', '选择这张照片');
+          selInput.addEventListener('change', function () {
+            if (selInput.checked) selectedIds.add(item.id);
+            else selectedIds.delete(item.id);
+            card.classList.toggle('picked', selInput.checked);
+            updateSelectButtons(items.length);
+          });
+          selBox.appendChild(selInput);
+          card.appendChild(selBox);
+
+          var img = document.createElement('img');
+          img.className = 'album-thumb';
+          img.src = item.photo;
+          img.alt = item.title || '相册照片';
+          imgGuard(img, item);
+          img.addEventListener('click', function () { openViewer(item); });
+
+          var body = document.createElement('div');
+          body.className = 'album-body';
+
+          var h4 = document.createElement('h4');
+          h4.textContent = item.title || '未命名照片';
+
+          var p = document.createElement('p');
+          p.textContent = item.desc || '暂无介绍';
+
+          var actions = document.createElement('div');
+          actions.className = 'album-card-actions';
+
+          var viewBtn = document.createElement('button');
+          viewBtn.className = 'mini-link';
+          viewBtn.type = 'button';
+          viewBtn.textContent = '查看大图';
+          viewBtn.addEventListener('click', function () { openViewer(item); });
+
+          var delBtn = document.createElement('button');
+          delBtn.className = 'mini-link danger admin-only';
+          delBtn.type = 'button';
+          delBtn.textContent = '删除';
+          delBtn.addEventListener('click', function () {
+            if (!isAdmin()) { showToast('删除需要管理员权限'); return; }
+            if (!window.confirm('删除后可在 30 分钟内从回收站撤回，确定删除吗？')) return;
+            moveToTrash(item.id).then(function () {
+              refreshAlbum();
+              showToast('已移入回收站，30 分钟内可撤回');
+            }).catch(function () { showToast('删除失败'); });
+          });
+
+          actions.appendChild(viewBtn);
+          actions.appendChild(delBtn);
+          body.appendChild(h4);
+          body.appendChild(p);
+          body.appendChild(actions);
+          card.appendChild(img);
+          card.appendChild(body);
+          albumGrid.appendChild(card);
+        });
+        updateSelectButtons(items.length);
+      }
+
+      function updateSelectButtons(total) {
+        var delBtn = document.getElementById('albumDeleteSel');
+        var allBtn = document.getElementById('albumSelectAll');
+        if (delBtn) delBtn.textContent = '删除所选' + (selectedIds.size ? '（' + selectedIds.size + '）' : '');
+        if (allBtn) allBtn.textContent = (total && selectedIds.size >= total) ? '取消全选' : '全选';
+      }
+
+      // 作品展示：只用相册里的照片生成卡片
+      var cardsGrid = document.getElementById('cardsGrid');
+
+      function renderShowcase(items) {
+        while (cardsGrid.firstChild) cardsGrid.removeChild(cardsGrid.firstChild);
+
+        if (!items || !items.length) {
+          var empty = document.createElement('article');
+          empty.className = 'content-card';
+          empty.style.gridColumn = '1 / -1';
+          var body0 = document.createElement('div');
+          body0.className = 'card-body';
+          body0.style.cssText = 'padding:30px 22px;text-align:center';
+          var h0 = document.createElement('h3');
+          h0.style.marginTop = '0';
+          h0.textContent = '还没有内容';
+          var p0 = document.createElement('p');
+          p0.style.marginBottom = '0';
+          p0.textContent = '在「我的相册」上传照片后，会自动出现在这里。';
+          body0.appendChild(h0); body0.appendChild(p0);
+          empty.appendChild(body0);
+          cardsGrid.appendChild(empty);
+          return;
+        }
+
+        items.slice().reverse().slice(0, 9).forEach(function (item, i) {
+          var card = document.createElement('article');
+          card.className = 'content-card';
+
+          var cover = document.createElement('div');
+          cover.className = 'card-cover';
+          cover.style.backgroundImage = 'url("' + item.photo + '")';
+          cover.style.backgroundSize = 'cover';
+          cover.style.backgroundPosition = 'center';
+          var pill = document.createElement('span');
+          pill.className = 'pill';
+          pill.textContent = '照片';
+          var num = document.createElement('span');
+          num.className = 'cover-num';
+          num.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+          cover.appendChild(pill);
+          cover.appendChild(num);
+
+          var body = document.createElement('div');
+          body.className = 'card-body';
+          var h3 = document.createElement('h3');
+          h3.textContent = item.title || ('照片 ' + (i + 1 < 10 ? '0' : '') + (i + 1));
+          var p = document.createElement('p');
+          p.textContent = item.desc || '暂无介绍';
+          var btn = document.createElement('button');
+          btn.className = 'text-link';
+          btn.type = 'button';
+          btn.textContent = '查看详情 →';
+          btn.addEventListener('click', function () { openViewer(item); });
+          body.appendChild(h3);
+          body.appendChild(p);
+          body.appendChild(btn);
+
+          card.appendChild(cover);
+          card.appendChild(body);
+          cardsGrid.appendChild(card);
+        });
+      }
+
+      function refreshAlbum() {
+        purgeExpired().catch(function () {});
+        dbAll().then(function (items) {
+          renderAlbum(items);
+          renderShowcase(items);
+          dbTrashAll().then(function (tr) {
+            var badge = document.getElementById('trashBadge');
+            if (badge) badge.textContent = tr.length;
+          }).catch(function () {});
+        }).catch(function () {
+          albumCount.textContent = '相册暂不可用';
+          albumGrid.innerHTML = '<div class="album-empty"><b>当前浏览器不支持本地存储</b>可以直接把照片发给我，我帮你放进网页</div>';
+        });
+      }
+
+      function openViewer(item) {
+        currentViewId = item.id;
+        viewerImg.style.backgroundImage = 'url("' + item.photo + '")';
+        viewerName.textContent = item.title || '未命名照片';
+        viewerDesc.textContent = item.desc || '';
+        viewerMask.classList.add('open');
+      }
+
+      document.getElementById('albumAddBtn').addEventListener('click', function () {
+        pendingPicks = [];
+        renderPicks();
+        albumTitle.value = '';
+        albumDesc.value = '';
+        albumFile.value = '';
+        albumMask.classList.add('open');
+      });
+
+      albumFile.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(albumFile.files || []).filter(function (f) {
+          return /^image\//.test(f.type);
+        }).slice(0, 12);
+        if (!files.length) { showToast('请选择图片文件'); return; }
+        showToast('正在处理图片…');
+        Promise.all(files.map(function (f) { return compressImage(f, 1600); })).then(function (list) {
+          pendingPicks = pendingPicks.concat(list);
+          renderPicks();
+          showToast('已选择 ' + pendingPicks.length + ' 张，可以写介绍了');
+        }).catch(function () { showToast('图片读取失败，换一张试试'); });
+      });
+
+      document.getElementById('albumSave').addEventListener('click', function () {
+        if (!pendingPicks.length) { showToast('请先选择照片'); return; }
+        var title = albumTitle.value.trim();
+        var desc = albumDesc.value.trim();
+        var queue = pendingPicks.slice();
+        var saved = 0;
+        var chain = Promise.resolve();
+        queue.forEach(function (photo) {
+          chain = chain.then(function () {
+            return dbAdd({ photo: photo, title: title, desc: desc, createdAt: Date.now() }).then(function () {
+              saved += 1;
+            });
+          });
+        });
+        chain.then(function () {
+          albumMask.classList.remove('open');
+          pendingPicks = [];
+          renderPicks();
+          refreshAlbum();
+          showToast('已保存 ' + saved + ' 张到相册');
+        }).catch(function () { showToast('保存失败，可能空间不足，可少选几张'); });
+      });
+
+      function closeAlbum() { albumMask.classList.remove('open'); }
+      document.getElementById('albumClose').addEventListener('click', closeAlbum);
+      document.getElementById('albumCancel').addEventListener('click', closeAlbum);
+      albumMask.addEventListener('click', function (e) { if (e.target === albumMask) closeAlbum(); });
+
+      function closeViewer() { viewerMask.classList.remove('open'); }
+      document.getElementById('viewerClose').addEventListener('click', closeViewer);
+      document.getElementById('viewerOk').addEventListener('click', closeViewer);
+      viewerMask.addEventListener('click', function (e) { if (e.target === viewerMask) closeViewer(); });
+      document.getElementById('viewerDelete').addEventListener('click', function () {
+        if (!isAdmin()) { showToast('删除需要管理员权限'); return; }
+        if (currentViewId === null) return;
+        if (!window.confirm('删除后可在 30 分钟内从回收站撤回，确定删除吗？')) return;
+        moveToTrash(currentViewId).then(function () {
+          currentViewId = null;
+          closeViewer();
+          refreshAlbum();
+          showToast('已移入回收站，30 分钟内可撤回');
+        }).catch(function () { showToast('删除失败'); });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeAlbum(); closeViewer(); }
+      });
+
+      // 导入到网页：把本地相册打包成素材文件
+      var importMask = document.getElementById('importMask');
+      var importCount = document.getElementById('importCount');
+      var importSize = document.getElementById('importSize');
+      var importItems = [];
+
+      function formatSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+        return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+      }
+
+      document.getElementById('albumImportBtn').addEventListener('click', function () {
+        dbAll().then(function (items) {
+          if (!items.length) { showToast('相册里还没有照片，先添加几张吧'); return; }
+          importItems = items;
+          var json = JSON.stringify({ exportedAt: new Date().toISOString(), items: items });
+          importCount.textContent = items.length + ' 张';
+          importSize.textContent = formatSize(new Blob([json]).size);
+          importMask.classList.add('open');
+        }).catch(function () { showToast('读取相册失败，请重试'); });
+      });
+
+      function closeImport() { importMask.classList.remove('open'); }
+
+      document.getElementById('importDownload').addEventListener('click', function () {
+        if (!importItems.length) { closeImport(); return; }
+        var data = JSON.stringify({ exportedAt: new Date().toISOString(), items: importItems }, null, 2);
+        var blob = new Blob([data], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'website-photos.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+        closeImport();
+        showToast('素材包已下载，发到对话里就能写进网页');
+      });
+
+      document.getElementById('importClose').addEventListener('click', closeImport);
+      document.getElementById('importCancel').addEventListener('click', closeImport);
+      importMask.addEventListener('click', function (e) { if (e.target === importMask) closeImport(); });
+
+      // ===== 勾选删除 + 回收站 =====
+      var trashMask = document.getElementById('trashMask');
+      var trashList = document.getElementById('trashList');
+      var trashTimer = null;
+      var lastAlbumItems = [];
+
+      document.getElementById('albumSelectAll').addEventListener('click', function () {
+        if (!isAdmin()) { showToast('需要管理员权限'); return; }
+        dbAll().then(function (items) {
+          if (selectedIds.size >= items.length) selectedIds.clear();
+          else items.forEach(function (it) { selectedIds.add(it.id); });
+          renderAlbum(items);
+        });
+      });
+
+      document.getElementById('albumDeleteSel').addEventListener('click', function () {
+        if (!isAdmin()) { showToast('需要管理员权限'); return; }
+        if (!selectedIds.size) { showToast('请先勾选要删除的照片'); return; }
+        if (!window.confirm('将删除 ' + selectedIds.size + ' 张照片，30 分钟内可从回收站撤回，确定吗？')) return;
+        var ids = Array.prototype.slice.call(Array.from(selectedIds));
+        var chain = Promise.resolve();
+        ids.forEach(function (id) {
+          chain = chain.then(function () { return moveToTrash(id); });
+        });
+        chain.then(function () {
+          selectedIds.clear();
+          refreshAlbum();
+          showToast('已移入回收站 ' + ids.length + ' 张');
+        }).catch(function () { showToast('部分照片删除失败'); });
+      });
+
+      function formatRemain(ms) {
+        if (ms <= 0) return '已过期';
+        var total = Math.floor(ms / 1000);
+        var m = Math.floor(total / 60);
+        var s = total % 60;
+        return '剩余 ' + m + ':' + (s < 10 ? '0' + s : s);
+      }
+
+      function renderTrashList() {
+        purgeExpired().then(dbTrashAll).then(function (list) {
+          trashList.innerHTML = '';
+          if (!list.length) {
+            trashList.innerHTML = '<div class="album-empty" style="padding:34px 16px"><b>回收站是空的</b>删除的照片会先放在这里</div>';
+            return;
+          }
+          list.sort(function (a, b) { return b.deletedAt - a.deletedAt; });
+          list.forEach(function (item) {
+            var row = document.createElement('div');
+            row.className = 'trash-item';
+
+            var thumb = document.createElement('img');
+            thumb.className = 'trash-thumb';
+            thumb.src = item.photo;
+            thumb.alt = item.title || '回收站照片';
+            imgGuard(thumb, item);
+
+            var info = document.createElement('div');
+            info.className = 'trash-info';
+            var name = document.createElement('strong');
+            name.textContent = item.title || '未命名照片';
+            var remain = document.createElement('span');
+            remain.setAttribute('data-deleted', String(item.deletedAt));
+            remain.textContent = formatRemain(TRASH_LIFETIME - (Date.now() - item.deletedAt));
+            info.appendChild(name);
+            info.appendChild(remain);
+
+            var restoreBtn = document.createElement('button');
+            restoreBtn.className = 'btn btn-primary';
+            restoreBtn.type = 'button';
+            restoreBtn.style.cssText = 'min-height:38px;padding:6px 16px;font-size:13px;flex:1;max-width:92px';
+            restoreBtn.textContent = '撤回';
+            restoreBtn.addEventListener('click', function () {
+              if (!isAdmin()) { showToast('撤回需要管理员权限'); return; }
+              restoreFromTrash(item.id).then(function () {
+                renderTrashList();
+                refreshAlbum();
+                showToast('已撤回这张照片');
+              }).catch(function () { showToast('撤回失败'); });
+            });
+
+            row.appendChild(thumb);
+            row.appendChild(info);
+            row.appendChild(restoreBtn);
+            trashList.appendChild(row);
+          });
+        }).catch(function () {
+          trashList.innerHTML = '<div class="album-empty"><b>读取回收站失败</b>请刷新页面重试</div>';
+        });
+      }
+
+      function openTrash() {
+        if (!isAdmin()) { showToast('回收站仅管理员可查看'); return; }
+        renderTrashList();
+        trashMask.classList.add('open');
+        clearInterval(trashTimer);
+        trashTimer = setInterval(function () {
+          var nodes = trashList.querySelectorAll('[data-deleted]');
+          if (!nodes.length) return;
+          var expired = false;
+          nodes.forEach(function (node) {
+            var t = parseInt(node.getAttribute('data-deleted'), 10);
+            var left = TRASH_LIFETIME - (Date.now() - t);
+            node.textContent = formatRemain(left);
+            node.classList.toggle('warn', left <= 5 * 60 * 1000);
+            if (left <= 0) expired = true;
+          });
+          if (expired) { renderTrashList(); refreshAlbum(); }
+        }, 1000);
+      }
+
+      function closeTrash() {
+        trashMask.classList.remove('open');
+        clearInterval(trashTimer);
+        trashTimer = null;
+      }
+
+      document.getElementById('albumTrashBtn').addEventListener('click', function (e) {
+        e.preventDefault();
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        openTrash();
+      });
+      document.getElementById('trashClose').addEventListener('click', closeTrash);
+      document.getElementById('trashOk').addEventListener('click', closeTrash);
+      trashMask.addEventListener('click', function (e) { if (e.target === trashMask) closeTrash(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeTrash(); });
+
+      refreshAlbum();
+
+      // ===== 管理员设置：验证管理员密码后可修改访问密码 =====
+      var ADMIN_KEY = 'site-admin-verified-at';
+      var ADMIN_DURATION = 30 * 60 * 1000; // 管理员模式 30 分钟
+      var adminMask = document.getElementById('adminMask');
+      var adminStep1 = document.getElementById('adminStep1');
+      var adminStep2 = document.getElementById('adminStep2');
+      var adminPwd = document.getElementById('adminPwd');
+      var adminMsg = document.getElementById('adminMsg');
+      var adminMsg2 = document.getElementById('adminMsg2');
+      var adminCurrentPwd = document.getElementById('adminCurrentPwd');
+      var newPwd = document.getElementById('newPwd');
+      var newPwd2 = document.getElementById('newPwd2');
+
+      function openAdmin() {
+        adminStep1.style.display = '';
+        adminStep2.style.display = 'none';
+        adminPwd.value = '';
+        adminMsg.textContent = '';
+        adminMsg2.textContent = '';
+        newPwd.value = '';
+        newPwd2.value = '';
+        adminMask.classList.add('open');
+        loadAiRules();
+        setTimeout(function () { adminPwd.focus(); }, 220);
+      }
+
+      function closeAdmin() { adminMask.classList.remove('open'); }
+
+      function isAdmin() {
+        try {
+          var ts = parseInt(localStorage.getItem(ADMIN_KEY), 10);
+          if (!ts || isNaN(ts)) return false;
+          if (Date.now() - ts > ADMIN_DURATION) {
+            localStorage.removeItem(ADMIN_KEY);
+            clearAdminToken();
+            return false;
+          }
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function setAdminMode() {
+        try { localStorage.setItem(ADMIN_KEY, String(Date.now())); } catch (e) {}
+        document.body.classList.add('admin-mode');
+      }
+
+      function verifyAdmin() {
+        sha256(adminPwd.value.trim()).then(function (h) { if (h && h === ADMIN_HASH) {
+          setAdminToken('ok');
+          adminMsg.textContent = '';
+          adminStep1.style.display = 'none';
+          adminStep2.style.display = '';
+          adminCurrentPwd.textContent = '已设置（只验证，不显示明文）';
+          adminMsg2.textContent = '';
+          setAdminMode();
+          loadAiRules();
+          showGhStatus();
+          setTimeout(function () { newPwd.focus(); }, 180);
+          return;
+        }
+        adminMsg.textContent = '管理员密码不正确';
+        adminPwd.classList.add('wrong');
+        setTimeout(function () { adminPwd.classList.remove('wrong'); }, 320);
+        });
+      }
+
+      function saveNewPassword() {
+        var p1 = newPwd.value.trim();
+        var p2 = newPwd2.value.trim();
+        if (p1.length < 4) { adminMsg2.textContent = '新密码至少 4 位'; return; }
+        if (p1 !== p2) { adminMsg2.textContent = '两次输入的密码不一致'; return; }
+        sha256(p1).then(function (h) {
+        try {
+          localStorage.setItem(PASSWORD_KEY, h);
+          localStorage.removeItem(UNLOCK_KEY);
+        } catch (e) {
+          adminMsg2.textContent = '保存失败，请检查浏览器是否允许本地存储';
+          return;
+        }
+        adminMsg2.textContent = '';
+        adminCurrentPwd.textContent = p1;
+        closeAdmin();
+        showToast('访问密码已更新为新的密码');
+        });
+      }
+
+      function resetPassword() {
+        if (!window.confirm('确定恢复为默认密码吗？')) return;
+        try {
+          localStorage.removeItem(PASSWORD_KEY);
+          localStorage.removeItem(UNLOCK_KEY);
+        } catch (e) {}
+        adminCurrentPwd.textContent = '已恢复默认';
+        closeAdmin();
+        showToast('已恢复默认密码');
+      }
+
+      document.getElementById('adminBtn').addEventListener('click', function (e) {
+        e.preventDefault();
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        openAdmin();
+      });
+      document.getElementById('adminClose').addEventListener('click', closeAdmin);
+      document.getElementById('adminCancel').addEventListener('click', closeAdmin);
+      document.getElementById('adminVerify').addEventListener('click', verifyAdmin);
+      document.getElementById('adminSavePwd').addEventListener('click', saveNewPassword);
+      document.getElementById('adminReset').addEventListener('click', resetPassword);
+      adminMask.addEventListener('click', function (e) { if (e.target === adminMask) closeAdmin(); });
+      adminPwd.addEventListener('keydown', function (e) { if (e.key === 'Enter') verifyAdmin(); });
+      newPwd2.addEventListener('keydown', function (e) { if (e.key === 'Enter') saveNewPassword(); });
+
+      // 清空相册（仅管理员）
+      document.getElementById('adminClearAlbum').addEventListener('click', function () {
+        if (!isAdmin()) { showToast('请先验证管理员密码'); return; }
+        if (!window.confirm('确定清空整个相册吗？清空后无法恢复。')) return;
+        dbClear().then(function () {
+          refreshAlbum();
+          closeAdmin();
+          showToast('相册已清空');
+        }).catch(function () { showToast('清空失败，请重试'); });
+      });
+
+      // ===== 管理员：GitHub 连接 =====
+      var ghTokenInput = document.getElementById('ghTokenInput');
+      var ghTokenMsg = document.getElementById('ghTokenMsg');
+
+      function ghMsg(text) { if (ghTokenMsg) ghTokenMsg.textContent = text; }
+
+      function showGhStatus() {
+        if (!isAdmin()) return;
+        if (ghToken()) {
+          ghTokenInput.value = '';
+          ghTokenInput.placeholder = '已保存（想更换就粘贴新令牌）';
+          ghMsg('已保存令牌，正在确认权限…');
+          fetch(GH.api + '/user', { headers: ghHeaders(), cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (u) {
+              ghMsg(u && u.login ? '已连接 GitHub：' + u.login : '令牌无效或已过期，请重新填写');
+            })
+            .catch(function () { ghMsg('暂时连不上 GitHub，稍后再试'); });
+        } else {
+          ghTokenInput.placeholder = 'ghp_ 或 github_pat_ 开头';
+          ghMsg('还没有令牌：能看照片，但不能上传和删除');
+        }
+      }
+
+      document.getElementById('ghTokenSave').addEventListener('click', function () {
+        var t = ghTokenInput.value.trim();
+        if (!t) { ghMsg('请先粘贴令牌'); return; }
+        ghMsg('测试中…');
+        fetch(GH.api + '/repos/' + GH.owner + '/' + GH.repo, { headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + t }, cache: 'no-store' })
+          .then(function (r) {
+            if (r.status === 401) throw new Error('令牌无效');
+            if (r.status === 404) throw new Error('令牌看不到这个仓库，请给它这个仓库的读写权限');
+            if (!r.ok) throw new Error('连接失败（' + r.status + '）');
+            return r.json();
+          })
+          .then(function (info) {
+            try { localStorage.setItem(GH_TOKEN_KEY, t); } catch (e) {}
+            ghTokenInput.value = '';
+            ghTokenInput.placeholder = '已保存（想更换就粘贴新令牌）';
+            ghMsg('已连接，可以上传和删除了（仓库：' + info.full_name + '）');
+            showToast('GitHub 已连接');
+          })
+          .catch(function (e) { ghMsg(e.message || '连接失败'); });
+      });
+
+      document.getElementById('ghTokenClear').addEventListener('click', function () {
+        try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+        ghTokenInput.value = '';
+        ghMsg('已清除，这台设备现在只能浏览');
+      });
+
+      // ===== 管理员：AI 自定义对话 =====
+      var aiRulesBox = document.getElementById('aiRules');
+      var aiRuleMsg = document.getElementById('aiRuleMsg');
+      var aiRuleDraft = [];
+
+      function aiRow(it) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.55)';
+
+        var kw = document.createElement('input');
+        kw.className = 'form-input';
+        kw.style.cssText = 'min-height:38px;height:38px';
+        kw.placeholder = '关键词，多个用逗号隔开（例：你好,在吗）';
+        kw.value = it.keywords || '';
+        kw.addEventListener('input', function () { it.keywords = kw.value; });
+
+        var rp = document.createElement('textarea');
+        rp.className = 'form-input';
+        rp.style.cssText = 'min-height:66px;height:auto;padding:10px 12px;resize:vertical;line-height:1.6';
+        rp.placeholder = 'AI 要回复的内容';
+        rp.value = it.reply || '';
+        rp.addEventListener('input', function () { it.reply = rp.value; });
+
+        var del = document.createElement('button');
+        del.className = 'mini-link danger';
+        del.type = 'button';
+        del.textContent = '删除这条';
+        del.style.alignSelf = 'flex-start';
+        del.addEventListener('click', function () {
+          aiRuleDraft = aiRuleDraft.filter(function (x) { return x !== it; });
+          renderAiRows();
+        });
+
+        row.appendChild(kw);
+        row.appendChild(rp);
+        row.appendChild(del);
+        return row;
+      }
+
+      function renderAiRows() {
+        aiRulesBox.innerHTML = '';
+        if (!aiRuleDraft.length) {
+          aiRulesBox.innerHTML = '<p style="color:var(--muted);font-size:12.5px;margin:0">还没有自定义问答，点下面“新增一条”开始。</p>';
+          return;
+        }
+        aiRuleDraft.forEach(function (it) { aiRulesBox.appendChild(aiRow(it)); });
+      }
+
+      function loadAiRules() {
+        if (!isAdmin()) return;
+        aiRuleMsg.textContent = '';
+        api('/api/ai', { admin: true }).then(function (list) {
+          aiRuleDraft = (list || []).map(function (x) { return { keywords: x.keywords || '', reply: x.reply || '' }; });
+          renderAiRows();
+        }).catch(function () {
+          aiRuleDraft = [];
+          renderAiRows();
+        });
+      }
+
+      document.getElementById('aiRuleAdd').addEventListener('click', function () {
+        if (!isAdmin()) { aiRuleMsg.textContent = '请先验证管理员密码'; return; }
+        aiRuleDraft.push({ keywords: '', reply: '' });
+        renderAiRows();
+        var inputs = aiRulesBox.querySelectorAll('input');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+
+      document.getElementById('aiRuleSave').addEventListener('click', function () {
+        if (!isAdmin()) { aiRuleMsg.textContent = '请先验证管理员密码'; return; }
+        aiRuleMsg.textContent = '保存中…';
+        api('/api/ai', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(aiRuleDraft),
+          admin: true
+        }).then(function (res) {
+          var n = res.total || 0;
+          loadAiRules();
+          aiRuleMsg.textContent = '已保存 ' + n + ' 条，所有访客的 AI 都已更新';
+        }).catch(function (e) {
+          aiRuleMsg.textContent = e.message === 'unauthorized' ? '管理员验证失效，请重新验证' : '保存失败，请重试';
+        });
+      });
+
+      if (isAdmin()) document.body.classList.add('admin-mode');
+
+
+      // ===== AI 助手：预定好的对话 =====
+      function initAi() {
+        var panel = document.getElementById('aiPanel');
+        var menuEntry = document.getElementById('aiMenuBtn');
+        if (!panel || !menuEntry) return;
+        var closeBtn = document.getElementById('aiClose');
+        var box = document.getElementById('aiBody');
+        var form = document.getElementById('aiForm');
+        var input = document.getElementById('aiInput');
+        var greeted = false;
+        var customRules = [];
+        api('/api/ai').then(function (list) {
+          if (Array.isArray(list)) customRules = list;
+        }).catch(function () {});
+
+        function bubble(text, mine) {
+          var el = document.createElement('div');
+          el.className = 'ai-msg ' + (mine ? 'me' : 'bot');
+          el.textContent = text;
+          box.appendChild(el);
+          box.scrollTop = box.scrollHeight;
+          return el;
+        }
+
+        var SELF_INTRO = '我是 DeepSeek，DeepSeek 4.1 大模型。'
+          + '我是由深度求索（DeepSeek）公司研发的：一家专注大模型与通用人工智能（AGI）研究的中国公司，2023 年成立，总部在杭州，'
+          + '代表成果是 DeepSeek 系列大模型，以开源、低成本、推理能力强著称。';
+
+        var FEATURE_INTRO = '这里是李铭苑的个人空间，主要功能有：'
+          + '① 访问密码门：输对密码才进站，验证一次 60 分钟内免输；'
+          + '② 相册上传：可选多张图片，自动压缩后上传，能写标题和介绍，最新照片会自动排在展示区最前面；'
+          + '③ 所有人可见：照片存在 GitHub 仓库里，换设备、换浏览器、别人打开都是同一份；'
+          + '④ 管理员模式：验证管理员密码后可以单张删除，也可以勾选多张批量删除；'
+          + '⑤ 回收站：删掉的照片先放进去，30 分钟内可撤回，超时自动清理；'
+          + '⑥ 另外还有液态玻璃外观、三条杠菜单、深浅色切换、快速链接和邮箱复制。';
+
+        function answer(question) {
+          var q = (question || '').trim();
+          if (/(密码|口令|验证码|密钥|admin|管理员密码|怎么进|怎么进去)/i.test(q)) {
+            return '密码不对外公开，我也不会透露。需要进站或删除照片的话，请找站点管理员本人。';
+          }
+          for (var i = 0; i < customRules.length; i++) {
+            var kw = String(customRules[i].keywords || '').split(/[,，、\s]+/);
+            for (var k = 0; k < kw.length; k++) {
+              if (kw[k] && q.indexOf(kw[k]) !== -1) return customRules[i].reply;
+            }
+          }
+          if (/(你是谁|你叫什么|你是什么|你哪位|你是哪位|什么模型|deepseek|自报家门)/i.test(q)) {
+            return SELF_INTRO;
+          }
+          if (/(你好|您好|hi|hello|在吗|嗨)/i.test(q)) {
+            return '你好，' + SELF_INTRO;
+          }
+          if (/(功能|做什么|能干什么|能干点啥|有啥用|怎么用|这个应用|这个网站|这个网页|这个站点)/.test(q)) {
+            return FEATURE_INTRO;
+          }
+          if (/(公司|哪家公司|谁做的|谁开发)/.test(q)) {
+            return '深度求索（DeepSeek）是一家专注大模型与通用人工智能（AGI）研究的中国公司，2023 年成立于杭州，'
+              + '代表成果是 DeepSeek 系列大模型。我这一版是 DeepSeek 4.1。';
+          }
+          return '这个我还不会。';
+        }
+
+        function reply(question) {
+          var typing = bubble('…', false);
+          setTimeout(function () {
+            typing.textContent = answer(question);
+            box.scrollTop = box.scrollHeight;
+          }, 420);
+        }
+
+        function openPanel() {
+          panel.classList.add('open');
+          if (!greeted) {
+            greeted = true;
+            bubble('你好，我是 DeepSeek，DeepSeek 4.1 大模型。你可以问我“你是谁”。', false);
+          }
+          setTimeout(function () { input.focus(); }, 240);
+        }
+        function closePanel() { panel.classList.remove('open'); }
+
+        menuEntry.addEventListener('click', function (e) {
+          e.preventDefault();
+          var nav = document.getElementById('navLinks');
+          var burger = document.getElementById('menuBtn');
+          if (nav) nav.classList.remove('open');
+          if (burger) burger.setAttribute('aria-expanded', 'false');
+          openPanel();
+        });
+        closeBtn.addEventListener('click', closePanel);
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closePanel();
+        });
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var text = input.value.trim();
+          if (!text) return;
+          bubble(text, true);
+          input.value = '';
+          reply(text);
+        });
+
+        Array.prototype.forEach.call(document.querySelectorAll('.ai-tip'), function (btn) {
+          btn.addEventListener('click', function () {
+            var ask = btn.getAttribute('data-ask') || '';
+            bubble(ask, true);
+            reply(ask);
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAi);
+      } else {
+        initAi();
+      }
+
+      // 复制邮箱
+      document.getElementById('copyEmail').addEventListener('click', function () {
+        var email = 'hello@example.com';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(function () {
+            showToast('邮箱地址已复制');
+          }).catch(function () { showToast('邮箱：' + email); });
+        } else {
+          showToast('邮箱：' + email);
+        }
+      });
+    })();
+  </script>
+
+  <!-- AI 助手 -->
+  <div class="ai-panel" id="aiPanel" role="dialog" aria-label="AI 助手">
+    <div class="ai-head">
+      <div><strong>AI 助手</strong><span>DeepSeek</span></div>
+      <button class="ai-close" type="button" id="aiClose" aria-label="关闭">×</button>
+    </div>
+    <div class="ai-body" id="aiBody"></div>
+    <div class="ai-tips">
+      <button class="ai-tip" type="button" data-ask="你是谁">你是谁</button>
+      <button class="ai-tip" type="button" data-ask="介绍一下这个应用">介绍这个应用</button>
+    </div>
+    <form class="ai-foot" id="aiForm">
+      <input class="ai-input" type="text" id="aiInput" placeholder="说点什么…" autocomplete="off" />
+      <button class="ai-send" type="submit">发送</button>
+    </form>
+  </div>
+</body>
+</html>
