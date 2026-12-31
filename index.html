@@ -1440,19 +1440,43 @@
         return GH.api + '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + p.split('/').map(encodeURIComponent).join('/');
       }
 
-      // 读清单：先用 GitHub API（永远是最新的），再 raw，最后 CDN（CDN 有缓存，会晚几分钟）
+      // 读清单：GitHub API（最新）→ jsDelivr CDN（国内可访问，可能晚几分钟）→ raw
+      // 每个源最多等 4.5 秒，超时就换下一个，避免 raw.githubusercontent.com 被墙时一直卡住
+      function ghFetchJsonWithTimeout(url, acceptRaw, ms) {
+        return new Promise(function (resolve, reject) {
+          var done = false;
+          var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          var timer = setTimeout(function () {
+            if (done) return; done = true;
+            if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+            reject(new Error('timeout'));
+          }, ms || 4500);
+          var opt = { cache: 'no-store' };
+          if (ctrl) opt.signal = ctrl.signal;
+          if (acceptRaw) opt.headers = { 'Accept': 'application/vnd.github.raw' };
+          fetch(url, opt).then(function (r) {
+            if (!r.ok) throw new Error('http ' + r.status);
+            return r.json();
+          }).then(function (j) {
+            if (done) return; done = true; clearTimeout(timer); resolve(j);
+          }).catch(function (e) {
+            if (done) return; done = true; clearTimeout(timer); reject(e);
+          });
+        });
+      }
+
       function ghReadJson(p) {
         var bust = '?t=' + Date.now();
-        var urls = [GH.api + '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + p + '?ref=' + GH.branch + '&t=' + Date.now(), ghRaw(p) + bust, ghCdn(p) + bust];
+        var urls = [
+          GH.api + '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + p + '?ref=' + GH.branch + '&t=' + Date.now(),
+          ghCdn(p) + bust,
+          ghRaw(p) + bust
+        ];
         var acceptRaw = [true, false, false];
+        var timeout = 4500;
         function step(i) {
-          if (i >= urls.length) throw new Error('读取失败');
-          var opt = { cache: 'no-store' };
-          if (acceptRaw[i]) opt.headers = { 'Accept': 'application/vnd.github.raw' };
-          return fetch(urls[i], opt).then(function (r) {
-            if (!r.ok) return step(i + 1);
-            return r.json();
-          }).catch(function () { return step(i + 1); });
+          if (i >= urls.length) return Promise.reject(new Error('读取失败'));
+          return ghFetchJsonWithTimeout(urls[i], acceptRaw[i], timeout).catch(function () { return step(i + 1); });
         }
         return Promise.resolve().then(function () { return step(0); });
       }
@@ -2463,12 +2487,18 @@
           ghTokenInput.value = '';
           ghTokenInput.placeholder = '已保存（想更换就粘贴新令牌）';
           ghMsg('已保存令牌，正在确认权限…');
-          fetch(GH.api + '/user', { headers: ghHeaders(), cache: 'no-store' })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (u) {
-              ghMsg(u && u.login ? '已连接 GitHub：' + u.login : '令牌无效或已过期，请重新填写');
-            })
-            .catch(function () { ghMsg('暂时连不上 GitHub，稍后再试'); });
+          (function () {
+            var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6000);
+            var opt = { headers: ghHeaders(), cache: 'no-store' };
+            if (ctrl) opt.signal = ctrl.signal;
+            fetch(GH.api + '/user', opt)
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (u) { clearTimeout(timer);
+                ghMsg(u && u.login ? '已连接 GitHub：' + u.login : '令牌无效或已过期，请重新填写');
+              })
+              .catch(function () { clearTimeout(timer); ghMsg('连不上 GitHub（网络被拦或超时），令牌可能没问题，稍后再试'); });
+          })();
         } else {
           ghTokenInput.placeholder = 'ghp_ 或 github_pat_ 开头';
           ghMsg('还没有令牌：能看照片，但不能上传和删除');
