@@ -6,10 +6,42 @@
   <title>李铭苑的个人空间</title>
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="logo.png" />
-  <link rel="stylesheet" href="style.css?v=1798885986" />
+  <link rel="stylesheet" href="style.css?v=1798886030" />
   <script>
   (function () {
-    var SITE_VER = '1798885986';
+    var SITE_VER = '1798886030';
+    function checkUpdate() {
+      if (!window.fetch) return;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.v || j.v === SITE_VER) return;
+        try { if (sessionStorage.getItem('site-v-auto') === j.v) return; sessionStorage.setItem('site-v-auto', j.v); } catch (e) {}
+        var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString());
+      }).catch(function () {});
+    }
+    checkUpdate();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) checkUpdate(); });
+    if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+  })();
+  </script>
+</head>
+<body>
+  <!-- 密码入口 -->
+  <div class="gate" id="gate">
+    <div class="gate-box">
+      <div class="gate-logo"><img src="logo.png" alt="李铭苑" /></div>
+      <h2>请输入访问密码</h2>
+      <p>这是私人页面，通过验证后才能进入。</p>
+      <form class="gate-field" id="gateForm" autocomplete="off">
+        <input class="gate-input" id="gateInput" type="password" inputmode="numeric" placeholder="请输入密码" aria-label="访问密码" />
+        <button class="gate-submit" type="submit">进入</button>
+      </form>
+      <p class="gate-msg" id="gateMsg"></p>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var SITE_VER = '1798886030';
     var gate = document.getElementById('gate'), form = document.getElementById('gateForm'), input = document.getElementById('gateInput'), msg = document.getElementById('gateMsg'), btn = form.querySelector('button');
     var metaP = null, busy = false;
     function b64ToBytes(s) { var bin = atob(s), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
@@ -67,15 +99,8 @@
         return openWithKey(hit.k, hit.role).then(function () { return true; });
       });
     }
-    function setBusy(v) {
-      busy = v;
-      btn.disabled = v;
-      btn.textContent = v ? '验证中…' : '进入';
-    }
-    if (!window.crypto || !crypto.subtle) {
-      msg.textContent = '当前浏览器不支持加密解密，请用系统浏览器或更新 WebView 后重试';
-      return;
-    }
+    function setBusy(v) { busy = v; btn.disabled = v; btn.textContent = v ? '验证中…' : '进入'; }
+    if (!window.crypto || !crypto.subtle) { msg.textContent = '当前浏览器不支持加密解密，请用系统浏览器或更新 WebView 后重试'; return; }
     try {
       var saved = JSON.parse(sessionStorage.getItem('lm-unlock') || 'null');
       if (saved && saved.k && saved.exp > Date.now() && (saved.role === 'admin' || saved.role === 'user')) {
