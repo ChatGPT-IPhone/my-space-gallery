@@ -1,0 +1,14 @@
+{
+  "name": "李铭苑",
+  "package": "com.limingyuan.app.v001",
+  "versionName": "0.0.1 测试版",
+  "versionCode": 34,
+  "size": 88468814,
+  "sha256": "ded00173a6c5de9dc4fb2e2dabe3d6ea87df8b89c1c76b65b97cd40463e6183e",
+  "certSha256": "2a44797f740e4f330c02284e4569670fec7d397af213f612b26b53b4c00f9309",
+  "certSha1": "16dbeef7e671f2f0a1323cc95e6632ad0a36963d",
+  "url": "https://github.com/ChatGPT-IPhone/my-space-gallery/releases/download/v0.2-gguf/limingyuan-app-v0.0.1.apk",
+  "minAndroid": "7.0",
+  "releaseDate": "2027-01-01",
+  "notes": "0.0.1 测试版（新包名 com.limingyuan.app.v001，2027-01-01 新生成的测试版签名密钥，有效期 100 年）。以后每次更新都会换一个新包名，旧包名作废；换签名后不能覆盖安装，安装前请先卸载上一版。"
+}

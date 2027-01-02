@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>李铭苑的个人空间</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="style.css?v=1798885352" />
+  <script>
+  (function () {
+    var SITE_VER = '1798885352';
+    function checkUpdate() {
+      if (!window.fetch) return;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.v || j.v === SITE_VER) return;
+        try { if (sessionStorage.getItem('site-v-auto') === j.v) return; sessionStorage.setItem('site-v-auto', j.v); } catch (e) {}
+        var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString());
+      }).catch(function () {});
+    }
+    checkUpdate();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) checkUpdate(); });
+    if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+  })();
+  </script>
+</head>
+<body>
+  <!-- 密码入口 -->
+  <div class="gate" id="gate">
+    <div class="gate-box">
+      <div class="gate-logo"><img src="logo.png" alt="李铭苑" /></div>
+      <h2>请输入访问密码</h2>
+      <p>这是私人页面，通过验证后才能进入。</p>
+      <form class="gate-field" id="gateForm" autocomplete="off">
+        <input class="gate-input" id="gateInput" type="password" inputmode="numeric" placeholder="请输入密码" aria-label="访问密码" />
+        <button class="gate-submit" type="submit">进入</button>
+      </form>
+      <p class="gate-msg" id="gateMsg"></p>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var SITE_VER = '1798885198';
+    var gate = document.getElementById('gate'), form = document.getElementById('gateForm'), input = document.getElementById('gateInput'), msg = document.getElementById('gateMsg');
+    var metaP = null;
+    function b64ToBytes(s) { var bin = atob(s), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+    function bytesToB64(a) { var s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+    function getMeta() {
+      if (!metaP) metaP = fetch('secure.dat?v=' + SITE_VER, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('load'); return r.json(); });
+      return metaP;
+    }
+    function derive(pw, meta) {
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (k) {
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64ToBytes(meta.salt), iterations: meta.iter, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      });
+    }
+    function unwrap(pw, role, meta) {
+      return derive(pw, meta).then(function (k) {
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(meta.wraps[role].iv) }, k, b64ToBytes(meta.wraps[role].ct));
+      }).then(function (raw) { return new Uint8Array(raw); }).catch(function () { return null; });
+    }
+    function openWithKey(rawKey, role) {
+      return getMeta().then(function (meta) {
+        return crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']).then(function (k) {
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(meta.iv) }, k, b64ToBytes(meta.data));
+        });
+      }).then(function (buf) {
+        var payload = JSON.parse(new TextDecoder().decode(buf));
+        try {
+          localStorage.setItem('site-gate-unlocked-at', String(Date.now()));
+          if (role === 'admin') {
+            localStorage.setItem('site-admin-verified-at', String(Date.now()));
+            localStorage.setItem('site-admin-token', 'ok');
+            localStorage.setItem('site-login-role', JSON.stringify({ name: '管理员', role: 'admin' }));
+          } else {
+            localStorage.removeItem('site-admin-verified-at');
+            localStorage.removeItem('site-admin-token');
+            localStorage.removeItem('site-admin-panel-unlocked-at');
+            localStorage.setItem('site-login-role', JSON.stringify({ name: '普通用户', role: 'member' }));
+          }
+          sessionStorage.setItem('lm-unlock', JSON.stringify({ k: bytesToB64(rawKey), exp: Date.now() + 3600000, role: role }));
+        } catch (e) {}
+        gate.style.display = 'none';
+        gate.insertAdjacentHTML('afterend', payload.html);
+        var sc = document.createElement('script');
+        sc.textContent = payload.js;
+        document.body.appendChild(sc);
+      });
+    }
+    function tryUnlock(pw) {
+      return getMeta().then(function (meta) {
+        return unwrap(pw, 'admin', meta).then(function (k1) {
+          if (k1) return { k: k1, role: 'admin' };
+          return unwrap(pw, 'user', meta).then(function (k2) { return k2 ? { k: k2, role: 'user' } : null; });
+        });
+      }).then(function (hit) {
+        if (!hit) return false;
+        return openWithKey(hit.k, hit.role).then(function () { return true; });
+      });
+    }
+    // 同一标签页 1 小时内自动进入（密钥只在 sessionStorage，关闭标签页即失效）
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('lm-unlock') || 'null');
+      if (saved && saved.k && saved.exp > Date.now() && (saved.role === 'admin' || saved.role === 'user')) {
+        openWithKey(b64ToBytes(saved.k), saved.role).catch(function () { try { sessionStorage.removeItem('lm-unlock'); } catch (e) {} });
+      }
+    } catch (e) {}
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pw = input.value.trim();
+      if (!pw) return;
+      msg.textContent = '验证中…';
+      tryUnlock(pw).then(function (ok) {
+        if (ok) return;
+        msg.textContent = '密码错误';
+        input.classList.add('wrong');
+        setTimeout(function () { input.classList.remove('wrong'); }, 320);
+      }).catch(function () {
+        msg.textContent = '加载失败，请刷新重试';
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
